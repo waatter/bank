@@ -1,0 +1,44 @@
+% !TeX program = xelatex
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}
+\usepackage[fontset=none]{ctex}
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{Songti SC}
+\setCJKmonofont{Songti SC}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{211F1B}
+\definecolor{pine}{HTML}{315F5A}
+\definecolor{gold}{HTML}{B27D45}
+\definecolor{mist}{HTML}{F1F3EF}
+\definecolor{cream}{HTML}{F9F7F1}
+\definecolor{rulegray}{HTML}{BBC2BB}
+\begin{document}
+\begin{tikzpicture}[font=\small,
+  stage/.style={draw=pine,fill=cream,rounded corners=2pt,align=center,inner sep=3pt,
+                text width=3.05cm,minimum height=2.15cm,anchor=north},
+  guard/.style={draw=rulegray,fill=mist,rounded corners=2pt,align=center,inner sep=3pt,
+                text width=2.6cm,minimum height=1.35cm,anchor=north},
+  arr/.style={-{Latex[length=2.2mm]},draw=gold,thick},
+  band/.style={font=\footnotesize\bfseries,text=gold,anchor=west}]
+
+\node[stage] (a) at (0,0) {\textbf{机构授权页}\\[2pt]{\footnotesize 微信 / 支付宝 / 银行}\\[3pt]{\scriptsize 用户选定数据范围与期限}};
+\node[stage] (b) at (3.5,0) {\textbf{一次性授权码}\\[2pt]{\footnotesize 短有效期、单次消费}\\[3pt]{\scriptsize 只回调到白名单地址}};
+\node[stage] (c) at (7.0,0) {\textbf{服务端换令牌}\\[2pt]{\footnotesize state 与 PKCE 校验}\\[3pt]{\scriptsize access / refresh 均不下发浏览器}};
+\node[stage] (d) at (10.5,0) {\textbf{按 scope 增量拉取}\\[2pt]{\footnotesize 余额、流水、账单、订阅}\\[3pt]{\scriptsize 机构流水号为去重键}};
+\node[stage] (e) at (14.0,0) {\textbf{标准化对象}\\[2pt]{\footnotesize 金额、时间、类别}\\[3pt]{\scriptsize 业务内核只见脱敏字段}};
+\foreach \x/\y in {a/b,b/c,c/d,d/e} {\draw[arr] (\x.east) -- (\y.west);}
+
+\node[guard,below=2.5mm of a] (ga) {\textbf{不接触用户凭证}\\密码、验证码、卡号};
+\node[guard,below=2.5mm of b] (gb) {\textbf{回调与重放}\\\texttt{state} 一次性校验};
+\node[guard,below=2.5mm of c] (gc) {\textbf{令牌区}\\KMS 或 0600 文件};
+\node[guard,below=2.5mm of d] (gd) {\textbf{真实数据区}\\分库存储、卷级加密};
+\node[guard,below=2.5mm of e] (ge) {\textbf{单一事实源}\\方案与现金路径皆派生};
+
+\node[draw=gold,fill=white,rounded corners=2pt,align=left,inner sep=5pt,text width=16.4cm,anchor=north west,font=\footnotesize]
+  at (-1.65,-4.55)
+  {\textbullet\ \textbf{撤销}：先调用机构撤销接口，再删除本地令牌与同步游标；任一步失败保留待处理状态。\quad
+   \textbullet\ \textbf{删除}：逻辑标记，法定留存期届满后物理清除。\\
+   \textbullet\ \textbf{排障报文}：加密暂存不超过 7 天，去标识后销毁。\quad
+   \textbullet\ \textbf{当前版本未接入}微信、支付宝或真实银行，仓库运行合成账本；上图为设计，资质与独立评估完成后才可宣称具备接入能力。};
+\end{tikzpicture}
+\end{document}

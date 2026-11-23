@@ -188,6 +188,97 @@ def _policy(identity, title, summary, allocations, bases, reserve, goal_request,
                         'expenseTotal': _yuan(sum(c['_amount'] for c in allocations))}, '_choices': allocations, '_goal': goal}
 
 
+def _month_label(months):
+    total = 2026 * 12 + (10 - 1) + months
+    return f'{total // 12}-{total % 12 + 1:02d}'
+
+
+def _money(value):
+    return f'¥{_yuan(value):,.2f}'
+
+
+
+def _monthly_income(snapshot):
+    """Declared monthly income: the pending salary, else the latest income entry."""
+    salary = [e for e in snapshot['cash'].get('events', [])
+              if e.get('type') == 'salary' and e.get('amount', 0) > 0]
+    if salary:
+        return _cents(salary[0]['amount'])
+    incomes = [t for t in snapshot.get('transactions', [])
+               if t.get('cat') == '收入' and t.get('amount', 0) > 0]
+    return _cents(incomes[0]['amount']) if incomes else 0
+
+
+def _monthly_fixed(snapshot):
+    """This cycle's bills plus active subscriptions, treated as monthly."""
+    bills = sum(_cents(-b['amount']) for b in snapshot.get('bills', []) if b.get('amount', 0) < 0)
+    subs = sum(_cents(s['fee']) for s in snapshot.get('subscriptions', []) if s.get('status') == 'active')
+    return bills + subs
+
+
+def _long_term(snapshot, settings):
+    """Project the declared goal with a simple, declared monthly saving rule.
+
+    It is not an investment forecast: no return, inflation or income growth is
+    assumed. Short-term expense changes only shift the date through the cash
+    they consume, holding the monthly saving capacity fixed.
+    """
+    profile = snapshot.get('profile') or {}
+    cash = snapshot['cash']
+    target = _cents(profile.get('target') or 0)
+    funded = _cents(snapshot.get('goalFunded') or 0)
+    income = _monthly_income(snapshot)
+    fixed = _monthly_fixed(snapshot)
+    daily = _cents(cash.get('daily') or 0)
+    capacity = income - daily * 30 - fixed
+    remaining = max(0, target - funded)
+    shock = _cents(settings['expenseShock'])
+
+    def months_for(extra):
+        if remaining <= 0:
+            return 0
+        if capacity <= 0:
+            return None
+        return -(-(remaining + extra) // capacity)
+
+    base_months, shock_months = months_for(0), months_for(shock)
+    delay = None if base_months is None or shock_months is None else shock_months - base_months
+    uplift = None
+    if remaining > 0 and capacity > 0 and base_months:
+        uplift = max(0, -(-(remaining + shock) // base_months) - capacity)
+    name = profile.get('goalName') or '长期目标'
+    reasons = []
+    if capacity > 0:
+        reasons.append(f"按本月账本，月收入 {_money(income)}，30 天日常预算 {_money(daily * 30)}，"
+                       f"本期固定账单与订阅 {_money(fixed)}，每月可新增储蓄约 {_money(capacity)}。")
+    else:
+        reasons.append(f"按本月账本，月收入 {_money(income)}，30 天日常预算 {_money(daily * 30)}，"
+                       f"本期固定账单与订阅 {_money(fixed)}，当前没有新增储蓄空间。")
+    if remaining == 0:
+        reasons.append('目标金额已由单独存放的资金覆盖，不需要新增储蓄。')
+    elif base_months is None:
+        reasons.append('按当前收支结构无法估算达成月份；需要先压缩非必要支出或提高收入。')
+    elif delay:
+        reasons.append(f"若这笔 {_money(shock)} 的一次性支出发生，目标「{name}」的预计达成月份由 "
+                       f"{_month_label(base_months)} 推迟到 {_month_label(shock_months)}，约 {delay} 个月；"
+                       '这笔钱从可动用现金中支付，在每月可存额不变时需要更长时间补回。')
+    else:
+        reasons.append(f"这笔 {_money(shock)} 的一次性支出在现有结余内，按当前结构估算的达成月份不变。")
+    if uplift:
+        reasons.append(f"若希望仍在 {_month_label(base_months)} 达成，每月需多存约 {_money(uplift)}。")
+    status = 'reached' if remaining == 0 else ('no_capacity' if capacity <= 0 else ('delayed' if delay else 'on_track'))
+    return {'version': 'METIS-LIFE-3', 'status': status, 'goalName': name,
+            'target': _yuan(target), 'funded': _yuan(funded), 'remaining': _yuan(remaining),
+            'monthlyIncome': _yuan(income), 'monthlyDailyBudget': _yuan(daily * 30),
+            'monthlyFixed': _yuan(fixed), 'monthlyCapacity': _yuan(capacity),
+            'monthsToGoal': base_months, 'baselineMonth': _month_label(base_months) if base_months is not None else None,
+            'expenseShock': _yuan(shock), 'monthsAfterShock': shock_months,
+            'monthAfterShock': _month_label(shock_months) if shock_months is not None else None,
+            'delayMonths': delay, 'requiredMonthlyUplift': _yuan(uplift) if uplift is not None else None,
+            'reasons': reasons,
+            'basis': '以 2026-10 为基准；本期账单与有效订阅视为每月重复发生；未估计收益、通胀、加薪或一次性账单的消失。'}
+
+
 def analyze(snapshot, scenes, settings):
     settings = validate_settings(settings)
     if snapshot.get('profile', {}).get('readConsent') is not True:
@@ -242,11 +333,12 @@ def analyze(snapshot, scenes, settings):
         else:
             threshold = 30
     committed = [s for s in scenes if s.get('status') == 'committed']
-    output = {'version': 'METIS-LIFE-2', 'accountRevision': snapshot['user']['revision'],
+    output = {'version': 'METIS-LIFE-3', 'accountRevision': snapshot['user']['revision'],
               'financial': {'liquidAssets': snapshot['balance'], 'goalFunded': snapshot.get('goalFunded', 0),
                             'illiquidAssets': settings['illiquidAssets'], 'reserve': snapshot['profile']['reserve']},
               'stressScenarios': [{k: v for k, v in s.items() if not k.startswith('_')} for s in bases],
               'policies': [{k: v for k, v in p.items() if not k.startswith('_')} for p in policies],
+              'longTerm': _long_term(snapshot, settings),
               'sensitivity': sensitivity, 'breakpoint': {'extraDelayDays': threshold, 'alreadyAtRisk': already,
                   'basis': '兼顾方案的生活支出、未划转目标储蓄、无额外突发费用；仅在未来30天内逐日检验',
                   'salaryReceived': not future_salary, 'testedThroughDays': 30},
@@ -263,6 +355,7 @@ def analyze(snapshot, scenes, settings):
                   '调整分数是可解释的演示规则，不是估计效用、货币福利或用户真实偏好参数。',
                   '仅在你允许的日期、替代方案与放弃范围内进行有限离散搜索，不承诺全局最优。',
                   '目标转入数额在四个压力情景均保留现金底线才建议；当前有缺口时建议额外转入0。',
+                  '长期目标按本期账单与订阅每月重复发生的简单规则估算；一次性账单会低估结余，属保守口径，未估计收益与通胀。',
                   '敏感性是在同一方案下假设增加现金缓冲，未增加实际余额、未改变目标转入额。',
                   f'已有{len(committed)}项场景纳入未来账单；任何比较都不会自动付款、取消服务或改变授权。']}
     return output

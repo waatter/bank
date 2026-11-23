@@ -22,6 +22,33 @@
 
 后端以模块而非独立模型进程组织职责：\code{server.py} 提供接入，\code{service.py} 管理账户、身份和账本，\code{conversation.py} 与 \code{agent_ops.py} 编排任务，\code{model.py} 适配模型，\code{life_planner.py} 执行有限期规划。四引擎是贯穿这些模块的逻辑职责，不要求四个大模型分别驻留，也不暗示存在未实现的自主协商网络。
 
+\subsection{数据来源、授权与存放位置}
+当前版本处理合成账本与用户主动录入的数据，不接入微信、支付宝或真实银行流水。表\ref{tab:data-sources}把每类数据的获取方式、存放位置与保护措施并列，避免把设计中的接入能力写成已完成。
+
+\begin{table}[htbp]\centering\small
+\caption{数据来源、授权与存放位置（当前实现）}\label{tab:data-sources}
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{4.6cm}L{3.4cm}Y@{}}\toprule
+数据 & 获取与授权 & 存放位置 & 保护措施 \\\midrule
+账户、余额、账单、交易 & 合成账本；演示身份或注册登录 & SQLite 账本表 & 整数分、用户范围唯一键、事务复核 \\
+目标与现金底线 & 用户在画像中确认 & \code{profiles} & 版本化更正；读取需同意状态 \\
+生活场景与假设 & 用户逐项录入，替代或跳过需明确勾选 & \code{life_*} & 未采用前不进入账本；采用时事务重算 \\
+口令与会话 & 用户设置口令；服务端签发令牌 & \code{auth_accounts}；浏览器 \code{sessionStorage} & scrypt 加盐慢哈希；令牌摘要存储，24 小时过期 \\
+平台模型密钥 & 部署方环境变量 & 进程环境 & 不下发浏览器、不写库、不回显 \\
+个人模型密钥 & 用户在模型中心接入 & 仅进程内存 & 按用户分区，重启清除 \\
+美团授权 & 用户通过官方组件授权 & 独立状态目录与绑定表 & 支付在美团完成；与合成账本分开记录 \\\bottomrule
+\end{tabularx}
+\end{table}
+\tabnote{当前 SQLite 未做文件级加密，依赖主机权限与磁盘加密；生产环境应启用卷加密并限制目录权限。}
+
+真实接入微信、支付宝或银行时，采用机构授权页跳转、授权码换令牌、按 scope 增量拉取的流程：用户确认数据范围与期限，服务端只接收一次性授权码，浏览器不接触访问令牌；余额、流水、账单、代扣与转账分别申请权限，可随时撤销。连接器输出统一标准化对象，业务内核不依赖机构专有字段；原始报文只在排障时加密暂存并去标识。机构资质、授权文案、密钥托管与对账告警尚未完成，因此本版本不宣称具备真实接入能力。\source{backend/service.py; backend/model_center.py; backend/life_service.py}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{assets/auth-flow.pdf}
+\caption{机构授权、令牌、增量同步与数据落位的设计边界}
+\label{fig:data-auth-flow}
+\tabnote{图中权限分层、令牌存储与撤销顺序均为设计约定，尚未随本版本实现。真实接入区与演示账本分库，业务内核只读取标准化对象。}
+\end{figure}
+
 \subsection{职责到工程模块的映射}
 \begin{figure}[htbp]\centering
 \caption{四种职责围绕同一份用户状态协作}

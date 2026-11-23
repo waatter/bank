@@ -139,3 +139,37 @@ class LifePlannerTests(unittest.TestCase):
         for item in [scene(preferredDay=31,latestDay=31),scene(earliestDay=5,preferredDay=2),scene(amount=1000001)]:
             with self.assertRaises(ValueError):validate_scene({k:v for k,v in item.items() if k not in {'id','status'}})
         with self.assertRaises(ValueError):analyze(self.snapshot, [scene(id=str(n)) for n in range(11)], DEFAULT_SETTINGS)
+
+    def test_long_term_projection_recomputes_from_declared_monthly_rule(self):
+        report = analyze(self.snapshot, [], {**DEFAULT_SETTINGS, 'expenseShock': 0})
+        lt = report['longTerm']
+        cash = self.snapshot['cash']
+        fixed = sum(-b['amount'] for b in self.snapshot['bills'] if b['amount'] < 0)
+        fixed += sum(s['fee'] for s in self.snapshot['subscriptions'] if s['status'] == 'active')
+        salary = next((e['amount'] for e in cash['events'] if e.get('type') == 'salary'), None)
+        income = salary if salary is not None else next(t['amount'] for t in self.snapshot['transactions'] if t.get('cat') == '收入')
+        capacity = income - cash['daily'] * 30 - fixed
+        self.assertAlmostEqual(lt['monthlyCapacity'], capacity, places=2)
+        self.assertAlmostEqual(lt['remaining'], self.snapshot['profile']['target'] - self.snapshot['goalFunded'], places=2)
+        self.assertEqual(lt['expenseShock'], 0)
+        self.assertEqual(lt['delayMonths'], 0 if lt['monthsToGoal'] is not None else None)
+
+    def test_short_term_expense_shifts_long_term_goal_and_explains_why(self):
+        result = self.bank.session('C')
+        uid = result['snapshot']['user']['id']
+        self.bank.save_profile(uid, {**result['snapshot']['profile'], 'readConsent': True})
+        snap = self.bank.snapshot(uid)
+        base = analyze(snap, [], {**DEFAULT_SETTINGS, 'expenseShock': 0})['longTerm']
+        shocked = analyze(snap, [], {**DEFAULT_SETTINGS, 'expenseShock': 1200})['longTerm']
+        self.assertGreater(base['monthlyCapacity'], 0)
+        self.assertGreaterEqual(shocked['delayMonths'], 1)
+        self.assertEqual(shocked['monthsAfterShock'], base['monthsToGoal'] + shocked['delayMonths'])
+        self.assertTrue(any('推迟' in reason for reason in shocked['reasons']))
+        expected = math.ceil((shocked['remaining'] + 1200) / base['monthsToGoal']) - base['monthlyCapacity']
+        self.assertAlmostEqual(shocked['requiredMonthlyUplift'], expected, places=2)
+        self.assertEqual(analyze(snap, [], DEFAULT_SETTINGS)['longTerm'], shocked)
+
+    def test_long_term_never_uses_illiquid_or_goal_money_as_spending_cash(self):
+        first = analyze(self.snapshot, [], DEFAULT_SETTINGS)['longTerm']
+        second = analyze(self.snapshot, [], {**DEFAULT_SETTINGS, 'illiquidAssets': 800000})['longTerm']
+        self.assertEqual(first, second)

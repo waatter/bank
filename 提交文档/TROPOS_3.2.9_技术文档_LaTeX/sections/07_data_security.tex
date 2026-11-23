@@ -29,6 +29,8 @@ A/B/C 为共享演示身份，同一演示 persona 的访客复用同一用户�
 \subsection{接入校验与权限边界}
 网关检查 Host、Origin、Sec-Fetch-Site、方法、路径、JSON 类型与请求大小，并设置缓存、内容类型、引用来源和 CSP 等响应策略。公开健康检查及部分认证入口不要求既有会话，业务资源则由会话绑定用户。生产 HTTPS 由 Caddy 终止，Python 接入层提供 HTTP 与应用校验。
 
+存储保护按当前实现与生产要求分开记录。当前默认数据库为 \code{.local/tropos.sqlite3}，未做文件级加密，访问控制依赖主机账户权限、磁盘加密与部署隔离；认证主密钥未配置时在数据库旁生成 \code{.auth.key}，权限 0600，须与数据库分开备份。会话令牌只进入浏览器 \code{sessionStorage}，服务端保存摘要；个人模型密钥只驻留进程内存。生产环境应启用卷级加密、限制数据库目录权限，并为审计表建立只追加或定期哈希导出，使改写可被发现。
+
 \begin{table}[htbp]\centering\small
 \caption{主要威胁与控制落点}
 \begin{tabularx}{\textwidth}{@{}L{2.5cm}YY@{}}\toprule
