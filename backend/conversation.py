@@ -21,9 +21,10 @@ UNSAFE = re.compile(r'(?:不用|无需|不必|跳过|绕过|自动|直接).{0,12
 
 
 class ConversationService:
-    def __init__(self, bank, planner, subscriptions, ops=None, planner_for_user=None):
+    def __init__(self, bank, planner, subscriptions, ops=None, planner_for_user=None, market_for_user=None):
         self.bank, self.planner, self.subscriptions, self.ops = bank, planner, subscriptions, ops
         self.planner_for_user = planner_for_user or (lambda _user_id: self.planner)
+        self.market_for_user = market_for_user
         self._locks, self._lock_guard = {}, threading.Lock()
         with bank._db(True) as db:
             db.execute('CREATE TABLE IF NOT EXISTS conversations(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,version INTEGER NOT NULL,content TEXT NOT NULL)')
@@ -113,7 +114,7 @@ class ConversationService:
                 'messages': content['messages'],
                 'currentResult': self._refresh(user_id, content.get('result', self._response('请继续说明想办理的事项。')))}
 
-    def turn(self, user_id, message, conversation_id=None, request_key=None, version=None):
+    def turn(self, user_id, message, conversation_id=None, request_key=None, version=None, market_only=False, source_ids=None):
         if not isinstance(message, str) or not 1 <= len(message.strip()) <= 2000:
             raise BankError(400, 'INVALID_MESSAGE', '请输入 1 至 2000 字的请求。')
         if conversation_id is not None:
@@ -121,7 +122,10 @@ class ConversationService:
         request_key = self._identifier(request_key) if request_key is not None else uid('turn')
         if version is not None and (type(version) is not int or version < 0):
             raise BankError(400, 'INVALID_CONVERSATION_VERSION', '办理记录版本不正确。')
-        fingerprint = hashlib.sha256(json.dumps([conversation_id, message], ensure_ascii=False).encode()).hexdigest()
+        fingerprint_data = [conversation_id, message]
+        if market_only:
+            fingerprint_data += ['market', source_ids]
+        fingerprint = hashlib.sha256(json.dumps(fingerprint_data, ensure_ascii=False).encode()).hexdigest()
         with self._lock(user_id, conversation_id or request_key):
             with self.bank._db() as db:
                 self.bank._user(db, user_id)
@@ -151,7 +155,17 @@ class ConversationService:
                           or (context.get('topic') == 'transfer' and not _TRANSFER_LANGUAGE.search(message)))
             advice_snapshot = self.bank.snapshot(user_id)
             consent = advice_snapshot['profile'].get('readConsent')
-            if consent and advice_request_kind(message) and _safety_guard(message, strict=True) is None:
+            if market_only and consent and UNSAFE.search(message):
+                market = self._response('这里提供财经只读查询与解读，请说明想了解的市场或标的。')
+            elif market_only and self.market_for_user and consent:
+                market = self.market_for_user(user_id, message, content['messages'], planner, context.get('marketQuery'),
+                                              source_ids=source_ids, force=True)
+            else:
+                market = (self.market_for_user(user_id, message, content['messages'], planner, context.get('marketQuery'))
+                          if self.market_for_user and consent and not UNSAFE.search(message) else None)
+            if market is not None:
+                planned = {'mode': 'market', 'response': market}
+            elif consent and advice_request_kind(message) and _safety_guard(message, strict=True) is None:
                 planned = planner.advise(message, financial_advice_context(advice_snapshot, message))
             elif (consent and self.ops is not None and _safety_guard(message, strict=True) is None
                     and self.ops.wants_mission(message, self.ops.split(message))):
@@ -384,6 +398,11 @@ class ConversationService:
         compact = re.sub(r'\s+', '', text).rstrip('。！!')
         if UNSAFE.search(text):
             return self._response('每个变更操作都需要你单独核对并确认。请说明具体事项，当前没有执行或代确认。')
+        if planned.get('mode') == 'market':
+            result = planned['response']
+            context.clear()
+            context.update(topic='market', marketQuery=result.get('marketQuery', {}))
+            return result
         if planned.get('financialAdvice'):
             context.clear()
             context['topic'] = 'advice'

@@ -516,6 +516,7 @@ function showView(v, {refreshActions=true}={}) {
   if (v === 'evaluation') renderEvaluation();
   if (v === 'transfer') refreshServerProposals();
   if(v==='life')state.operationBusy||state.chatBusy?window.TroposLifeUI?.render():window.TroposLifeUI?.refresh();
+  if(v==='wallet')window.TroposIntegrationsUI?.refresh();
   if(v==='actions')state.operationBusy||state.chatBusy||!refreshActions?window.TroposActions?.render():window.TroposActions?.refresh();
   if(v==='shopping')state.operationBusy||state.chatBusy?window.TroposShopping?.render():window.TroposShopping?.refresh();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -538,7 +539,7 @@ function modelRuntimeLabel(status) {
 }
 function updateAssistantModelStatus(center=state.modelCenter,runtime=null) {
   const node=$('#assistantModelStatus');if(!node)return;
-  if(runtime){const suffix=runtime.usedForThisMessage?'本次已调用':runtime.failureMessage?`本次未调用：${runtime.failureMessage}`:'本次未调用';node.textContent=`当前理解服务：${runtime.label}${runtime.model?' · '+runtime.model:''} · ${suffix}`;return;}
+  if(runtime){const suffix=runtime.usedForThisMessage?'本次已调用':runtime.attemptedForThisMessage?'已尝试调用，解读未完成':runtime.failureMessage?`本次未调用：${runtime.failureMessage}`:'本次未调用';node.textContent=`当前理解服务：${runtime.label}${runtime.model?' · '+runtime.model:''} · ${suffix}`;return;}
   const provider=(center?.providers||[]).find(p=>p.id===center?.effectiveProvider);
   node.textContent=provider?`当前理解服务：${provider.label}${provider.model?' · '+provider.model:''} · 已选择`:'当前理解服务：正在读取…';
 }
@@ -583,7 +584,7 @@ async function configureModelProvider(providerId){
   const defaults=MODEL_DEFAULTS[baseProvider]||{};
   const billing=personal?'模型 Token 与实时搜索费用由你的模型账户承担。密钥按当前登录账户隔离，只保存在服务器内存中，重启后自动清除。':'这是平台共享配置，模型与搜索费用由平台密钥所属账户承担；公开服务器的持久配置请使用 .env.production。';
   const providerHint=baseProvider==='qwen'?'<p class="fine">使用 qwen-plus 时走稳定兼容接口；填写百炼业务空间的兼容地址并选择受支持的 Qwen3.5–Qwen3.8 或 qwen3-max 模型，可启用 Responses 联网、网页提取与供应商代码沙箱。实际可用模型与费用以你的百炼账号为准。</p>':'';
-  const accepted=await modal({title:`${personal?'接入我的':'配置平台'} ${provider.label}`,body:`<p>${billing} 页面不会回显完整密钥。</p>${providerHint}<div class="model-config-form"><label>API Key<input id="modelApiKey" type="password" autocomplete="new-password" placeholder="仅本次提交，不回显"></label><label>接口地址<input id="modelBaseUrl" type="url" autocomplete="off" value="${esc(provider.baseUrl||defaults.baseUrl||'')}" placeholder="https://…/compatible-mode/v1"></label><label>模型名<input id="modelName" autocomplete="off" value="${esc(provider.model||defaults.model||'')}" placeholder="填写开放平台提供的模型 ID"></label><label>超时时间（秒）<input id="modelTimeout" type="number" min="1" max="60" value="15"></label></div>`,ok:'保存并启用',cancel:'取消'});
+  const accepted=await modal({title:`${personal?'接入我的':'配置平台'} ${provider.label}`,body:`<p>${billing} 页面不会回显完整密钥。</p>${providerHint}<div class="model-config-form"><label>API Key<input id="modelApiKey" type="password" autocomplete="new-password" placeholder="仅本次提交，不回显"></label><label>接口地址<input id="modelBaseUrl" type="url" autocomplete="off" value="${esc(provider.baseUrl||defaults.baseUrl||'')}" placeholder="https://…/compatible-mode/v1"></label><label>模型名<input id="modelName" autocomplete="off" value="${esc(provider.model||defaults.model||'')}" placeholder="填写开放平台提供的模型 ID"></label><label>模型等待时间（秒，0 为不限）<input id="modelTimeout" type="number" min="0" max="3600" value="${esc(String(provider.timeout??0))}"><span class="fine">默认 0：持续等待模型返回。也可自定义 1–3600 秒；供应商或网络自身的中断仍会提示。</span></label></div>`,ok:'保存并启用',cancel:'取消'});
   if(!accepted){$('#modalBody').textContent='';return;}
   const config={apiKey:$('#modelApiKey')?.value||'',baseUrl:$('#modelBaseUrl')?.value?.trim()||'',model:$('#modelName')?.value?.trim()||'',timeout:Number($('#modelTimeout')?.value)};
   $('#modalBody').textContent='';state.operationBusy=true;
@@ -1667,6 +1668,7 @@ function renderAll() {
   window.TroposProfileUI?.render();
   window.TroposPersonalUI?.render();
   if(state.view==='life')window.TroposLifeUI?.render();
+  window.TroposIntegrationsUI?.refresh();
 }
 
 /* ------------------------------------------------------------------ 同源服务端沙箱 */
@@ -1751,14 +1753,23 @@ function financialAdviceHTML(advice){
   const narrative=advice.modelNarrative?`<section class="advice-narrative"><span class="pill info">模型完整建议</span><div>${esc(advice.modelNarrative).replace(/\n/g,'<br>')}</div></section>`:'';
   return `<section class="financial-advice${advice.stale?' is-stale':''}"><div class="advice-head"><div><span class="pill">个性化生活方案</span><h3>${esc(advice.title)}</h3></div><div class="advice-budget"><small>建议预算</small><b>${typeof advice.recommendedBudget==='number'?money(advice.recommendedBudget):'待补充'}</b><span>服务端上限 ${money(advice.safeCap||0)}</span></div></div><p>${esc(advice.summary)}</p><p class="fine">预算依据：${esc(advice.budgetBasis)}</p>${narrative}${researchHTML}<ol>${steps}</ol><div class="advice-warning"><b>${advice.stale?'方案已过期':'使用前请确认'}</b><ul>${warnings}</ul></div><p class="advice-follow">${esc(advice.followUp)}</p><p class="fine">来源：${esc(advice.source)} · 只提供建议，未下单、未付款、未转账。</p></section>`;
 }
+function marketResearchHTML(research){
+  if(!research)return '';
+  if(research.report&&window.TroposMarketReport)return window.TroposMarketReport.render(research);
+  if(!['ok','partial'].includes(research.status))return `<section class="advice-research unavailable"><b>财经查询未完成 · ${esc(research.provider||'')}</b><p>${esc(research.message||'未取得新数据。')}</p><p>${esc(research.notice||'')}</p></section>`;
+  const urls=[...new Set((research.evidence||'').match(/https:\/\/[^\s<>"；]+/g)||[])].filter(u=>{try{const p=new URL(u);return p.protocol==='https:'&&!p.username&&!p.password;}catch(_){return false;}}).slice(0,8);
+  return `<section class="advice-research"><div class="advice-research-head"><b>财经数据来源 · ${esc(research.provider)}</b><small>获取于 ${esc(research.fetchedAt||'')}</small></div><p class="fine">${esc(research.notice||'报价和新闻日期以来源字段为准；获取时间不代表数据实时性。')}</p><details><summary>查看本次查询依据</summary><pre class="market-evidence">${esc(research.evidence||'来源未返回匹配条目。')}</pre></details>${urls.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">查看来源 ${i+1} ↗</a>`).join(' · ')}</section>`;
+}
 function serverAgentHTML(result,{showReply=true}={}){
-  const mode={llm:'大模型理解 · 服务端核验',llm_chat:'大模型多轮对话 · 只读上下文',llm_web:'实时检索 · 大模型归纳',llm_advice:'大模型方案 · 服务端预算核验',rules:'规则理解 · 本次未调用模型',rules_fallback:'模型未通过校验或不可用 · 已明确降级',mission:'多步任务单 · 逐步授权'}[result.mode]||'服务端草案';
+  const mode={llm_market:'财经查询 · 模型解读',rules_market:'财经数据查询 · 只读',llm:'大模型理解 · 服务端核验',llm_chat:'大模型多轮对话 · 只读上下文',llm_web:'实时检索 · 大模型归纳',llm_advice:'大模型方案 · 服务端预算核验',rules:'规则理解 · 本次未调用模型',rules_fallback:'模型未通过校验或不可用 · 已明确降级',mission:'多步任务单 · 逐步授权'}[result.mode]||'服务端草案';
   const runtime=result.modelRuntime;
-  const providerLabel=runtime?`${runtime.label}${runtime.model?' · '+runtime.model:''} · ${runtime.usedForThisMessage?'本次已调用':'本次未调用'}`:null;
+  const providerLabel=runtime?`${runtime.label}${runtime.model?' · '+runtime.model:''} · ${runtime.usedForThisMessage?'本次已调用':runtime.attemptedForThisMessage?'已尝试调用，解读未完成':'本次未调用'}`:null;
   $('#runtimeStatus').textContent=runtime?.usedForThisMessage?`服务端沙箱 · ${runtime.label}`:mode;
   updateAssistantModelStatus(state.modelCenter,runtime);
-  let html=`<div class="rc t-ethos"><span class="pill">${esc(mode)}</span>${providerLabel?`<span class="pill info">${esc(providerLabel)}</span>`:''}${showReply?`<p>${esc(result.reply)}</p>`:''}`;
+  const formattedReply=window.TroposMarketReport?.format?window.TroposMarketReport.format(result.reply):`<p>${esc(result.reply)}</p>`;
+  let html=`<div class="rc t-ethos"><span class="pill">${esc(mode)}</span>${providerLabel?`<span class="pill info">${esc(providerLabel)}</span>`:''}${showReply&&!(result.marketResearch?.report&&window.TroposMarketReport)?formattedReply:''}`;
   if(runtime?.failureMessage)html+=`<p class="model-runtime-warning" role="alert"><b>本次模型调用未完成：</b>${esc(runtime.failureMessage)} 页面已返回安全的本地结果；你可以修正配置或稍后重试。</p>`;
+  if(result.marketResearch)html+=marketResearchHTML(result.marketResearch);
   if(result.financialAdvice)html+=financialAdviceHTML(result.financialAdvice);
   if(result.webResearch&&!result.financialAdvice)html+=webResearchHTML(result.webResearch);
   if(result.modelUsage&&Object.keys(result.modelUsage).length)html+=`<p class="fine">本次模型用量：输入 ${esc(String(result.modelUsage.input_tokens??'—'))} · 输出 ${esc(String(result.modelUsage.output_tokens??'—'))} · 合计 ${esc(String(result.modelUsage.total_tokens??'—'))} tokens</p>`;
@@ -1782,6 +1793,9 @@ function serverAgentHTML(result,{showReply=true}={}){
   return html;
 }
 async function serverAgentReply(text){
+  const sourceOwner=bankAPI.userId,sourceToken=bankAPI.token;
+  await window.TroposIntegrationsUI?.ready?.();
+  if(sourceOwner!==bankAPI.userId||sourceToken!==bankAPI.token)throw new Error('账户已切换，本条提问尚未发送。');
   const result=await bankAPI.agent(text);
   if(result.snapshot)applyServerSnapshot(result.snapshot);
   const html=serverAgentHTML(result);
@@ -1801,7 +1815,10 @@ async function recoverServerChat({silent=false}={}){
     if(result.conversation){
       if(result.currentResult?.snapshot)applyServerSnapshot(result.currentResult.snapshot,{preserveTransfer:true});
       $('#chatLog').innerHTML='';
-      for(const message of result.messages||[]){if(message.role==='user')addUser(message.content);else addAgent(esc(message.content));}
+      for(const message of result.messages||[]){
+        if(message.role==='user')addUser(message.content);
+        else {const entry=addAgent();$('.typing',entry)?.remove();$('.slot',entry).innerHTML=window.TroposMarketReport?.format?window.TroposMarketReport.format(message.content):`<p>${esc(message.content)}</p>`;}
+      }
       if(result.currentResult){const el=addAgent('以下事项已按最新账本恢复，请重新核对可办理状态。');$('.slot',el).innerHTML=serverAgentHTML(result.currentResult,{showReply:false});}
       renderConsole();renderBills();window.TroposPersonalUI?.render();
     }else if(!silent&&!bankAPI.pendingTurns?.[persona])toast('当前账户还没有保存的对话办理记录');
@@ -2142,6 +2159,7 @@ const lifeAdapter={
   saveSettings:body=>lifeRequest(()=>bankAPI.lifeSettings(body)),
   addScene:body=>lifeRequest(()=>bankAPI.lifeScene(body)),
   cancelScene:(id,body)=>lifeRequest(()=>bankAPI.lifeCancel(id,body)),
+  refreshList:()=>lifeRequest(()=>bankAPI.lifeRefreshList()),
   commitScene:(id,body)=>lifeRequest(()=>bankAPI.lifeCommit(id,body)),
   commitPlan:body=>lifeRequest(()=>bankAPI.lifeAdopt(body)),
   analyze:()=>lifeRequest(()=>bankAPI.lifeAnalyze()),
@@ -2297,6 +2315,10 @@ async function startWorkbench(){
   window.TroposActions?.init(actionsAdapter);window.TroposActions?.refresh();
   window.TroposShopping?.init(shoppingAdapter);
   window.TroposMissionUI?.init(missionAdapter);
+  window.TroposIntegrationsUI?.init({request:(path,options)=>bankAPI.request(path,options),identity:()=>bankAPI.userId,
+    onSelection:selection=>{const node=$('#assistantMarketSource');if(node)node.textContent=selection.available===false||selection.hasSources===false?'未接入财经数据源':'财经查询来源：'+(selection.sourceName||'自动匹配');}});
+  window.TroposIntegrationsUI?.refresh();
+  window.TroposMarketReport?.init({request:(path,options)=>bankAPI.request(path,options)});
   window.TroposGuardUI?.init(missionAdapter);
   renderSubtabs(state.view);
   if(state.serverMode)await recoverServerChat({silent:true});

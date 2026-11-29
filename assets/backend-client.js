@@ -31,10 +31,15 @@
       if(this.accessToken)headers['X-Tropos-Access']=this.accessToken;
       if(authenticated){if(!token)throw new Error('请先进入模拟账户');headers.Authorization='Bearer '+token;}
       let response;
-      try{response=await fetch(path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(65000)});}
+      const modelRequest=path==='/api/agent'||path==='/api/integrations/chat'||/^\/api\/integrations\/markets\/[^/]+\/(?:query|tools)$/.test(path)||/^\/api\/model-center\/(?:personal\/)?providers\/[^/]+\/test$/.test(path);
+      const options={method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'};
+      // Generation may legitimately take minutes. The selected model's server
+      // policy decides its deadline; the page must not terminate it first.
+      if(!modelRequest)options.signal=AbortSignal.timeout(65000);
+      try{response=await fetch(path,options);}
       catch(cause){
         notice('unavailable');
-        const readOnly=method==='GET'||path==='/api/agent'||/^\/api\/model-center\/(?:personal\/)?providers\/[^/]+\/test$/.test(path);
+        const readOnly=method==='GET'||path==='/api/agent'||path==='/api/integrations/chat'||/^\/api\/model-center\/(?:personal\/)?providers\/[^/]+\/test$/.test(path);
         const message=readOnly
           ?'只读服务连接中断或响应超时。本次请求不会执行支付、转账、下单或账户修改，请稍后重试。'
           :'服务连接中断。请先查询原交易状态，避免重复提交。';
@@ -209,6 +214,7 @@
     paotuiOrderStatus(id){return this.request('/api/shopping/paotui/orders/'+encodeURIComponent(id)+'/status',{method:'POST',body:{}})}
     lifeSettings(body){return this.request('/api/life/settings',{method:'POST',body})}
     lifeScene(body){return this.request('/api/life/scenes',{method:'POST',body})}
+    lifeRefreshList(){return this.request('/api/life/scenes/refresh',{method:'POST',body:{}})}
     lifeCancel(id,body){return this.request('/api/life/scenes/'+encodeURIComponent(id)+'/cancel',{method:'POST',body})}
     lifeCommit(id,body){return this.request('/api/life/scenes/'+encodeURIComponent(id)+'/commit',{method:'POST',body})}
     lifeAnalyze(){return this.request('/api/life/analyze',{method:'POST',body:{}})}

@@ -26,6 +26,8 @@ from .subscription_service import SubscriptionService
 from .conversation import ConversationService
 from .financial_glossary import glossary
 from .model_center import ModelCenter
+from .integrations import Integrations
+from .market_assistant import answer_market
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +52,12 @@ STATIC_FILES = {
     "/assets/personal-ui.js": "assets/personal-ui.js", "/assets/personal-ui.css": "assets/personal-ui.css",
     "/assets/chat-ui.js": "assets/chat-ui.js", "/assets/chat-ui.css": "assets/chat-ui.css",
     "/assets/connection-ui.js": "assets/connection-ui.js", "/assets/connection-ui.css": "assets/connection-ui.css",
+    "/assets/integrations-ui.js": "assets/integrations-ui.js",
+    "/assets/integrations-ui.css": "assets/integrations-ui.css",
+    "/assets/market-report-ui.js": "assets/market-report-ui.js",
+    "/assets/market-report-ui.css": "assets/market-report-ui.css",
+    "/oauth-callback.html": "oauth-callback.html",
+    "/assets/oauth-callback.js": "assets/oauth-callback.js",
     "/study.html": "study.html", "/assets/study.js": "assets/study.js", "/assets/study.css": "assets/study.css",
 }
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
@@ -126,8 +134,11 @@ class TroposServer(ThreadingHTTPServer):
         self.model_center = ModelCenter(service, self.planner, allow_runtime_config=model_admin)
         self.subscriptions = SubscriptionService(service)
         self.conversations = ConversationService(service, self.planner, self.subscriptions, self.ops,
-                                                 planner_for_user=self.model_center.planner_for)
+                                                 planner_for_user=self.model_center.planner_for,
+                                                 market_for_user=lambda uid, message, history, planner, previous, **options:
+                                                 answer_market(self.integrations, uid, message, history, planner, previous, **options))
         self.root = Path(root).resolve()
+        self.integrations = Integrations(self.root,bank=service)
         if ":" in host:
             self.address_family = socket.AF_INET6
         super().__init__(address, TroposHandler)
@@ -194,7 +205,8 @@ class TroposHandler(BaseHTTPRequestHandler):
         origins = self.headers.get_all("Origin", [])
         if len(origins) > 1 or (origins and origins[0].lower() != "http://" + hosts[0].lower()):
             raise HttpError(403, "ORIGIN_FORBIDDEN", "仅允许同源页面访问演示服务。")
-        if self.headers.get("Sec-Fetch-Site", "").lower() == "cross-site":
+        callback_landing = self.command == 'GET' and self.path.partition('?')[0] == '/oauth-callback.html'
+        if self.headers.get("Sec-Fetch-Site", "").lower() == "cross-site" and not callback_landing:
             raise HttpError(403, "ORIGIN_FORBIDDEN", "拒绝跨站请求。")
         try:
             parsed = urllib.parse.urlsplit(self.path)
@@ -221,6 +233,15 @@ class TroposHandler(BaseHTTPRequestHandler):
         repeated or ambiguous fields before the page sees them so credentials and
         one-time account tokens cannot be smuggled through alternate spellings.
         """
+        if path == '/oauth-callback.html' and self.command == 'GET' and len(query) <= 8192:
+            try:
+                fields = urllib.parse.parse_qsl(query, keep_blank_values=True, strict_parsing=True, max_num_fields=8)
+                values = dict(fields)
+                return (len(fields) == len(values) and set(values) <= {'state', 'code', 'auth_code', 'scope', 'error', 'error_description', 'app_id', 'source'}
+                        and bool(re.fullmatch(r'[A-Za-z0-9_-]{20,128}', values.get('state', '')))
+                        and not ('code' in values and 'auth_code' in values))
+            except ValueError:
+                return False
         if self.command not in {"GET", "HEAD"} or path != "/demo.html" or len(query) > 1024 or "%" in query:
             return False
         try:
@@ -345,6 +366,44 @@ class TroposHandler(BaseHTTPRequestHandler):
             return self._json(200, {"ok": True})
         uid = self._user()
         body = self._body() if method in {"POST", "PUT", "DELETE"} else None
+        if method == 'GET' and path == '/api/integrations':
+            return self._json(200, self.server.integrations.status(uid))
+        if method == 'POST' and path == '/api/integrations/markets':
+            return self._json(200, self.server.integrations.save_market(uid, body))
+        if method == 'POST' and path == '/api/integrations/selection':
+            return self._json(200,self.server.integrations.select_market(uid,body))
+        if method == 'POST' and path == '/api/integrations/chat':
+            _object(body, {'message', 'requestKey', 'conversationId', 'conversationVersion', 'sourceIds'}, {'message', 'requestKey'})
+            sources = body.get('sourceIds')
+            configs = self.server.integrations._markets(uid)
+            if sources is not None and (not isinstance(sources, list) or len(sources) > 3 or any(not isinstance(i, str) or i not in configs for i in sources)):
+                raise HttpError(400, 'MARKET_SOURCE_INVALID', '请重新选择当前账户的数据源。')
+            result = self.server.conversations.turn(uid, body['message'], conversation_id=body.get('conversationId'),
+                        request_key=body['requestKey'], version=body.get('conversationVersion'), market_only=True, source_ids=sources)
+            return self._json(200, self.server.model_center.decorate(uid, result))
+        match = re.fullmatch(r'/api/integrations/results/([A-Za-z0-9_-]{1,80})', path)
+        if method == 'GET' and match:
+            return self._json(200,self.server.integrations.full_result(uid,match[1]))
+        match = re.fullmatch(r'/api/integrations/markets/([A-Za-z0-9_-]{1,80})(?:/(tools|query))?', path)
+        if match:
+            ident, action = match.groups()
+            if method == 'DELETE' and action is None:
+                _object(body, set())
+                return self._json(200, self.server.integrations.remove_market(uid, ident))
+            if method == 'POST' and action == 'tools':
+                _object(body, set())
+                return self._json(200, self.server.integrations.market_request(uid, ident))
+            if method == 'POST' and action == 'query':
+                _object(body, {'purpose', 'query'}, {'purpose', 'query'})
+                return self._json(200, self.server.integrations.market_request(uid, ident, body['purpose'], body['query']))
+        match = re.fullmatch(r'/api/integrations/authorization/(wechat|alipay|bank)', path)
+        if method == 'POST' and match:
+            _object(body, {'confirmation'}, {'confirmation'})
+            _confirmed(body)
+            return self._json(200, self.server.integrations.authorize(uid, match[1]))
+        if method == 'POST' and path == '/api/integrations/authorization/complete':
+            _object(body, {'state', 'code', 'auth_code'}, {'state'})
+            return self._json(200, self.server.integrations.complete(uid, body))
         if method == "POST" and path == "/api/auth/email/resend":
             _object(body, set())
             return self._json(200, service.resend_email_verification(uid))
@@ -371,6 +430,9 @@ class TroposHandler(BaseHTTPRequestHandler):
         if method == "POST" and path == "/api/life/scenes":
             _object(body, {"version", "scene"}, {"version", "scene"})
             return self._json(201, self.server.life.add_scene(uid, body))
+        if method == "POST" and path == "/api/life/scenes/refresh":
+            _object(body, set())
+            return self._json(200, self.server.life.refresh_list(uid))
         if method == "POST" and path == "/api/life/analyze":
             _object(body, set())
             return self._json(200, self.server.life.analyze(uid))
@@ -508,8 +570,11 @@ class TroposHandler(BaseHTTPRequestHandler):
                             conversation_id=body.get("conversationId"), request_key=body["requestKey"],
                             version=body.get("conversationVersion"))
                 return self._json(200, self.server.model_center.decorate(uid, result))
-            result = agent_response(service, uid, body["message"],
-                                    self.server.model_center.planner_for(uid), self.server.ops)
+            planner = self.server.model_center.planner_for(uid)
+            result = (answer_market(self.server.integrations, uid, body['message'], [], planner)
+                      if service.snapshot(uid)['profile'].get('readConsent') is True else None)
+            if result is None:
+                result = agent_response(service, uid, body["message"], planner, self.server.ops)
             return self._json(200, self.server.model_center.decorate(uid, result))
         match = re.fullmatch(r"/api/conversations/([^/]+)", path)
         if method == "GET" and match:

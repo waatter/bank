@@ -411,7 +411,7 @@ class Probe:
             self.add('health_contract', FAIL, 'health JSON 无效；不记录正文', path)
 
 
-CONTEXT_FIXED = {'Dockerfile', 'VERSION', 'index.html', 'demo.html', 'study.html',
+CONTEXT_FIXED = {'Dockerfile', 'VERSION', 'index.html', 'demo.html', 'study.html', 'oauth-callback.html',
                  'backend/fixtures.json', 'backend/life_scenarios.json',
                  'reports/evaluation.json', 'reports/intent-rules.json',
                  'assets/fonts/OFL-Manrope.txt', 'assets/fonts/OFL-NotoSansSC.txt',

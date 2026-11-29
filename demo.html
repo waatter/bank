@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TROPOS 3.2 · 会解释的 AI 财务体检</title>
+  <title>TROPOS 3.2.10 · 会解释的 AI 财务体检</title>
   <link rel="icon" href="assets/tropos-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/demo.css">
   <link rel="stylesheet" href="assets/profile-ui.css">
@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="assets/connection-ui.css">
   <link rel="stylesheet" href="assets/typography.css">
   <link rel="stylesheet" href="assets/mission-ui.css">
+  <link rel="stylesheet" href="assets/integrations-ui.css">
+  <link rel="stylesheet" href="assets/market-report-ui.css">
 </head>
 <body data-persona="A" data-view="console">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,7 +47,7 @@
 </svg>
 
 <header class="top">
-  <a class="brand" href="index.html" title="回到项目介绍"><img class="brand-mark" src="assets/tropos-mark.svg" alt=""><span class="brand-name">TROPOS<small class="version-mark">3.2</small></span></a>
+  <a class="brand" href="index.html" title="回到项目介绍"><img class="brand-mark" src="assets/tropos-mark.svg" alt=""><span class="brand-name">TROPOS<small class="version-mark">3.2.10</small></span></a>
   <span class="pill" id="runtimeStatus">演示沙箱 · 合成数据</span>
   <button type="button" class="btn sm dr-open" data-dr="open">3 分钟演示</button>
   <button type="button" class="btn sm simple-mode-toggle" id="simpleModeToggle" aria-pressed="false">长辈友好</button>
@@ -121,7 +123,7 @@
   <section class="view" id="view-personal"><div id="personalMount"></div></section>
   <section class="view" id="view-actions"><div id="actionMount"></div></section>
   <section class="view" id="view-shopping"><div id="shoppingMount"></div></section>
-  <section class="view" id="view-wallet"><div id="walletMount"></div></section>
+  <section class="view" id="view-wallet"><div id="walletMount"></div><div id="integrationsMount"></div></section>
   <section class="view" id="view-guard"><div id="guardMount"></div></section>
   <section class="view" id="view-models"><div id="modelCenterMount"></div></section>
   <section class="view" id="view-family"><div id="familyMount"></div></section>
@@ -148,6 +150,7 @@
       <article class="panel chat">
         <div class="block-head"><div><h2>说说你想安排的事</h2><p id="chatHint"></p></div><button class="btn sm" data-act="recoverChat">恢复办理记录</button></div>
         <div class="chat-model-bar"><span id="assistantModelStatus">当前理解服务：正在读取…</span><button class="btn sm quiet" data-act="go" data-view="models">模型中心</button></div>
+        <div class="chat-model-bar"><span id="assistantMarketSource">财经查询来源：正在读取…</span><button class="btn sm quiet" data-act="go" data-view="wallet">切换数据源</button></div>
         <div class="chat-log" id="chatLog" aria-live="polite"></div>
         <div class="suggest" id="suggest"></div>
         <form class="composer" id="composer">
@@ -320,6 +323,8 @@
 <script src="assets/personal-ui.js"></script>
 <script src="assets/chat-ui.js"></script>
 <script src="assets/connection-ui.js"></script>
+<script src="assets/integrations-ui.js"></script>
+<script src="assets/market-report-ui.js"></script>
 <script src="assets/demo.js"></script>
 </body>
 </html>

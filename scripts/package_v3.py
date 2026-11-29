@@ -28,6 +28,7 @@ import zipfile
 DEFAULT_ROOT = Path(__file__).absolute().parent.parent
 SOURCE_DIRS = frozenset({"backend", "assets", "eval", "tests", "docs", "scripts", "reports"})
 ROOT_FILES = frozenset({"README.md", "VERSION", "index.html", "demo.html", "study.html",
+                        "oauth-callback.html", "一键启动-TROPOS.cmd",
                         "Dockerfile", ".env.example", "requirements.txt"})
 DEPLOY_FILES = frozenset({"README.md", "prepare.sh", "docker-compose.yml", "docker-compose.yaml",
                           "compose.yml", "compose.yaml", "Caddyfile", "Dockerfile", "nginx.conf",
@@ -36,6 +37,7 @@ DEPLOY_FILES = frozenset({"README.md", "prepare.sh", "docker-compose.yml", "dock
                           "docker-compose.update-3.2.5.yml", "docker-compose.update-3.2.6.yml",
                           "docker-compose.update-3.2.7.yml", "docker-compose.update-3.2.8.yml",
                           "docker-compose.update-3.2.9.yml",
+                          "integrations.example.json",
                           "prepare-meituan-connector.sh"})
 PUBLIC_SUFFIXES = frozenset({".py", ".js", ".mjs", ".cjs", ".html", ".css", ".json", ".md",
                              ".txt", ".svg", ".ico", ".png", ".jpg", ".jpeg", ".webp",

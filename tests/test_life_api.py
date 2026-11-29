@@ -42,11 +42,32 @@ class LifeApiTests(unittest.TestCase):
 
     def test_health_version_and_auth_consent(self):
         status,health=self.call('GET','/api/health')
-        self.assertEqual((status,health['version']),(200,'3.2.9'))
+        self.assertEqual((status,health['version']),(200,'3.2.10'))
         self.assertEqual(self.call('GET','/api/life')[0],401)
         token,_=self.login(consent=False)
         self.assertEqual(self.call('GET','/api/life',token=token)[0],403)
         self.assertEqual(self.call('POST','/api/life/analyze',{},token)[0],403)
+
+    def test_list_refresh_requires_login_and_keeps_removed_history_hidden_after_login(self):
+        self.assertEqual(self.call('POST','/api/life/scenes/refresh',{})[0],401)
+        no_consent, _ = self.login('A', consent=False)
+        self.assertEqual(self.call('POST','/api/life/scenes/refresh',{},no_consent)[0],403)
+        token, _ = self.login('C')
+        state = self.call('GET','/api/life',token=token)[1]
+        state = self.call('POST','/api/life/scenes',{'version':state['version'],'scene':self.scene()},token)[1]
+        scene_id = state['scenes'][-1]['id']
+        state = self.call('POST',f'/api/life/scenes/{scene_id}/cancel',{'version':state['version'],'confirmation':True},token)[1]
+        self.assertEqual(len(state['scenes']),1)
+        before = self.call('GET','/api/state',token=token)[1]
+        status, refreshed = self.call('POST','/api/life/scenes/refresh',{},token)
+        self.assertEqual(status,200)
+        self.assertEqual(refreshed['scenes'],[])
+        self.assertEqual(refreshed['clearedCount'],1)
+        self.assertEqual(refreshed['version'],state['version'])
+        self.assertEqual(self.call('GET','/api/state',token=token)[1],before)
+        next_token = self.call('POST','/api/sessions',{'persona':'C'})[1]['token']
+        self.assertEqual(self.call('GET','/api/life',token=next_token)[1]['scenes'],[])
+        self.assertEqual(self.call('POST','/api/life/scenes/refresh',{'userId':'someone-else'},token)[0],400)
 
     def test_financial_health_and_plain_language_terms_are_read_only(self):
         self.assertEqual(self.call('GET','/api/financial-glossary')[0],401)

@@ -38,13 +38,31 @@ class LifeService:
 
     def _get(self, db, user_id):
         version, settings = self._state(db, user_id)
-        return {'version': version, 'settings': settings, 'scenes': self._scenes(db, user_id),
+        scenes = [scene for scene in self._scenes(db, user_id)
+                  if not (scene['status'] == 'cancelled' and scene.get('dismissedAt'))]
+        return {'version': version, 'settings': settings, 'scenes': scenes,
                 'catalogue': self._catalogue(), 'snapshot': self.bank._snapshot(db, user_id)}
 
     def get(self, user_id):
         with self.bank._db() as db:
             self.bank._consent(db, user_id)
             return self._get(db, user_id)
+
+    def refresh_list(self, user_id):
+        """Dismiss cancelled rows from this user's list, preserving their history.
+
+        This changes presentation only: financial/life versions, drafts, receipts
+        and future obligations remain intact. Repeated requests are harmless.
+        """
+        with self.bank._db(True) as db:
+            self.bank._consent(db, user_id)
+            cleared = 0
+            for scene in self._scenes(db, user_id):
+                if scene['status'] == 'cancelled' and not scene.get('dismissedAt'):
+                    scene['dismissedAt'] = now()
+                    self._save_scene(db, user_id, scene)
+                    cleared += 1
+            return {**self._get(db, user_id), 'clearedCount': cleared}
 
     @staticmethod
     def _payload(payload):

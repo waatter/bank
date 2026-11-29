@@ -2,12 +2,14 @@
 /* Actual HTTP client + workbench adapter, with DOM replaced by inert nodes. No browser automation. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {spawn}=require('node:child_process'),os=require('node:os');
-const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'tropos-client-'));
+const root=path.resolve(__dirname,'..'),external=process.env.TROPOS_TEST_BASE_URL;
+if(external&&!/^http:\/\/127\.0\.0\.1:\d+$/.test(external))throw new Error('External test server must be isolated localhost');
+const tmp=external?null:fs.mkdtempSync(path.join(os.tmpdir(),'tropos-client-'));
 const env={...process.env};delete env.DEEPSEEK_API_KEY;delete env.TROPOS_LLM_API_KEY;
 const python=fs.existsSync(path.join(root,'.venv/bin/python'))?path.join(root,'.venv/bin/python'):(process.env.PYTHON||(process.platform==='win32'?'python':'python3'));
-const child=spawn(python,['-m','backend.server','--port','0','--db',path.join(tmp,'bank.sqlite')],{cwd:root,env,stdio:['ignore','pipe','pipe']});
-let errors='';child.stderr.on('data',data=>errors+=data.toString());
-const ready=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Server did not start: '+errors)),10000);let out='';child.stdout.on('data',data=>{out+=data;const match=out.match(/http:\/\/127\.0\.0\.1:\d+/);if(match){clearTimeout(timer);resolve(match[0])}});child.on('exit',code=>{clearTimeout(timer);reject(new Error('Server exited '+code+': '+errors))})});
+const child=external?null:spawn(python,['-m','backend.server','--port','0','--db',path.join(tmp,'bank.sqlite')],{cwd:root,env,stdio:['ignore','pipe','pipe']});
+let errors='';if(child)child.stderr.on('data',data=>errors+=data.toString());
+const ready=external?Promise.resolve(external):new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Server did not start: '+errors)),10000);let out='';child.stdout.on('data',data=>{out+=data;const match=out.match(/http:\/\/127\.0\.0\.1:\d+/);if(match){clearTimeout(timer);resolve(match[0])}});child.on('exit',code=>{clearTimeout(timer);reject(new Error('Server exited '+code+': '+errors))})});
 (async()=>{
  const base=await ready,nodes=new Map(),store=new Map();
  function node(key){if(!nodes.has(key))nodes.set(key,{value:'',checked:false,innerHTML:'',textContent:'',style:{},dataset:{},classList:{add(){},remove(){}},querySelector:node,querySelectorAll:()=>[],insertAdjacentHTML(_,html){this.innerHTML+=html},remove(){},scrollTo(){},scrollIntoView(){}});return nodes.get(key)}
@@ -111,4 +113,4 @@ const ready=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new
  await a.executeServerProposal(lifeProposal.id,null,true);
  pass('The V2 goal action uses the existing timeout-query and single-debit bank chain',()=>{assert.equal(a.S().balance,lifeBalance-100);assert.equal(a.P().tx.filter(t=>t.proposalId===lifeProposal.id).length,1)});
  console.log(`${count} HTTP/workbench integration checks passed; DOM is stubbed, no browser visual verification.`);
-})().catch(error=>{console.error(error);process.exitCode=1}).finally(()=>{child.kill();fs.rmSync(tmp,{recursive:true,force:true})});
+})().catch(error=>{console.error(error);process.exitCode=1}).finally(()=>{if(child)child.kill();if(tmp)fs.rmSync(tmp,{recursive:true,force:true})});

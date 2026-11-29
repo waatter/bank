@@ -121,7 +121,7 @@ async function check(name,run) {await run();passed++;console.log('PASS '+name);}
   await check('dirty settings remove old result actions and block stale handlers until save and recalculation',async()=>{
     const h=harness();await h.start();await h.root.click('data-life-action','analyze');const oldAdopt=h.root.button('data-life-action','adopt'),oldGoal=h.root.button('data-life-action','goal');const {target,form}=settingsInput(h.states.A,222);
     await h.root.emit('input',target);assert.ok(!h.root.innerHTML.includes('data-life-action="adopt"'));assert.ok(!h.root.innerHTML.includes('data-life-action="goal"'));await h.root.emit('click',oldAdopt);await h.root.emit('click',oldGoal);assert.equal(h.calls.commitPlan.length,0);assert.equal(h.calls.goal.length,0);await h.root.click('data-life-action','analyze');assert.equal(h.calls.analyze,1);
-    await h.root.emit('submit',form);assert.equal(h.calls.save.length,1);assert.equal(h.calls.save[0].version,7);assert.equal(h.calls.save[0].settings.goalAmount,222);await h.root.click('data-life-action','analyze');assert.equal(h.calls.analyze,2);assert.ok(h.root.innerHTML.includes('data-life-action="adopt"'));
+    await h.root.emit('submit',form);assert.equal(h.calls.save.length,1);assert.equal(h.calls.save[0].version,7);assert.equal(h.calls.save[0].settings.goalAmount,222);assert.equal(h.calls.analyze,2);assert.ok(h.root.innerHTML.includes('data-life-action="adopt"'));
   });
   await check('drafts block goal proposals even when the disabled button handler is invoked',async()=>{
     const h=harness();await h.start();await h.root.click('data-life-action','analyze');const button=h.root.button('data-life-action','goal');assert.equal(button.disabled,true);await h.root.emit('click',button);assert.deepEqual(h.calls.goal,[]);assert.match(h.root.status.textContent,/先采用或取消生活假设/);
@@ -143,6 +143,22 @@ async function check(name,run) {await run();passed++;console.log('PASS '+name);}
     const h=harness();await h.start();await h.root.click('data-life-action','analyze');
     assert.match(h.root.innerHTML,/短期支出变化/);assert.match(h.root.innerHTML,/2026-12/);assert.match(h.root.innerHTML,/1,036/);
     assert.ok(h.root.innerHTML.includes('&lt;script&gt;bad()&lt;/script&gt;'));assert.ok(!h.root.innerHTML.includes('<script>'));
+  });
+  await check('current LIFE-3 responses are accepted without weakening version guards',async()=>{
+    const h=harness({analyze:(_,data)=>({...analysisFor(data),version:'METIS-LIFE-3'})});await h.start();await h.root.click('data-life-action','analyze');
+    assert.ok(h.root.button('data-life-action','adopt'));assert.match(h.root.innerHTML,/填计划/);assert.match(h.root.innerHTML,/确认安排/);
+  });
+  await check('list refresh clears removed plans only after the server acknowledges, retaining active plans',async()=>{
+    const h=harness();h.states.A.scenes.push({...h.states.A.scenes[0],id:'removed',title:'已移除测试计划',status:'cancelled'},{...h.states.A.scenes[0],id:'committed',title:'已安排测试计划',status:'committed'});
+    let refreshes=0;h.adapter.refreshList=async()=>{refreshes++;h.states.A.scenes=h.states.A.scenes.filter(s=>s.status!=='cancelled');return clone(h.states.A);};
+    await h.start();assert.match(h.root.innerHTML,/已移除测试计划/);
+    await h.root.click('data-life-action','refresh-list');assert.equal(refreshes,1);assert.ok(!h.root.innerHTML.includes('已移除测试计划'));assert.match(h.root.innerHTML,/已安排测试计划/);assert.match(h.root.innerHTML,/A-scene/);assert.match(h.root.status.textContent,/清单已刷新/);
+    await h.ui.refresh();assert.ok(!h.root.innerHTML.includes('已移除测试计划'));
+  });
+  await check('failed list refresh keeps removed rows visible and never reports cleanup success',async()=>{
+    const h=harness();h.states.A.scenes.push({...h.states.A.scenes[0],id:'removed',title:'移除历史仍保留',status:'cancelled'});
+    h.adapter.refreshList=async()=>{throw new Error('清单暂时无法刷新');};
+    await h.start();await h.root.click('data-life-action','refresh-list');assert.match(h.root.innerHTML,/移除历史仍保留/);assert.match(h.root.status.textContent,/暂时无法刷新/);assert.ok(!h.root.status.textContent.includes('已清空'));
   });
   console.log(`${passed} Life UI behavior checks passed (controlled DOM; no visual acceptance).`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

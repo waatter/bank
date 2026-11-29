@@ -4,6 +4,7 @@
 !index.html
 !demo.html
 !study.html
+!oauth-callback.html
 !backend/
 !backend/*.py
 !backend/fixtures.json

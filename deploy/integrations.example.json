@@ -1,0 +1,5 @@
+{
+  "markets": [],
+  "authorization": {},
+  "_instructions": "将 markets 与 authorization 按 docs/财经与机构接入说明.md 填写后，保存为 .local/integrations.json。空配置不调用外部服务。"
+}

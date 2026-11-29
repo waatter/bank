@@ -39,11 +39,15 @@ def _timeout(value):
     try:
         parsed = float(value)
     except (TypeError, ValueError):
-        return 15.0
-    return parsed if 1 <= parsed <= 60 else 15.0
+        return 0.0
+    return parsed if math.isfinite(parsed) and (parsed == 0 or 1 <= parsed <= 3600) else 0.0
 
 
 MODEL_TEST_FAILURES = {
+    "invalid_market_product_coverage": "模型未完整回应已取得的产品候选，已保留来源数据与产品比较表。",
+    "invalid_market_citations": "模型已返回正文，但来源引用未通过校验；校正后仍不完整，可缩小问题后重试。",
+    "market_synthesis_incomplete": "本次未取得可展示的模型解读，请重试或在模型中心检查连接。",
+    "provider_timed_out": "模型解读请求超时，可缩小问题范围后重试，或在模型中心调高超时时间。",
     "provider_auth_failed": "API Key 无效或已失效，请更换密钥后重试。",
     "provider_payment_required": "模型账户余额不足或尚未开通 API 计费。",
     "provider_access_denied": "当前 API Key 没有调用该模型的权限。",
@@ -148,7 +152,7 @@ class ModelCenter:
             missing.append("模型名")
         self.providers[provider_id]["missing"] = missing
         if not missing:
-            timeout = _timeout(os.getenv(prefix + "_TIMEOUT", os.getenv("TROPOS_LLM_TIMEOUT", "15")))
+            timeout = _timeout(os.getenv(prefix + "_TIMEOUT", os.getenv("TROPOS_LLM_TIMEOUT", "0")))
             self._install(provider_id, IntentPlanner(ModelConfig(key, base, model, timeout)), source="environment")
 
     def _load_environment(self):
@@ -159,7 +163,7 @@ class ModelCenter:
                 os.getenv("DEEPSEEK_API_KEY", ""),
                 os.getenv("TROPOS_DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/"),
                 os.getenv("TROPOS_DEEPSEEK_MODEL", "deepseek-flash"),
-                _timeout(os.getenv("TROPOS_LLM_TIMEOUT", "15")))), source="environment")
+                _timeout(os.getenv("TROPOS_LLM_TIMEOUT", "0")))), source="environment")
         self._environment_config("openai", "TROPOS_OPENAI", "https://api.openai.com/v1")
         self._environment_config("kimi", "TROPOS_KIMI", "https://api.moonshot.cn/v1", "kimi-k3")
         self._environment_config("qwen", "TROPOS_QWEN", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus")
@@ -214,6 +218,7 @@ class ModelCenter:
                 "selected": provider_id == selected,
                 "effective": provider_id == effective,
                 "model": provider["model"], "host": provider["host"],
+                "timeout": provider["planner"].config.timeout if provider["planner"] is not None else 0,
                 "missing": list(provider["missing"]), "external": provider_id != "rules",
                 "source": provider["source"],
                 "capabilities": (local_capabilities if provider_id == "rules" else
@@ -232,6 +237,7 @@ class ModelCenter:
                 "selected": self._personal_id(provider_id) == selected,
                 "effective": self._personal_id(provider_id) == effective,
                 "model": provider["model"] if provider else None,
+                "timeout": provider["planner"].config.timeout if provider else 0,
                 "host": provider["host"] if provider else None,
                 "missing": [] if provider else ["你的 API Key"], "external": True,
                 "source": "personal_memory" if provider else None,
@@ -279,8 +285,8 @@ class ModelCenter:
             raise BankError(400, "INVALID_MODEL_URL", "模型接口地址不能包含账号、查询参数或片段。")
         if not isinstance(model, str) or not re.fullmatch(r"[A-Za-z0-9._:/-]{1,128}", model.strip()):
             raise BankError(400, "INVALID_MODEL_NAME", "模型名格式不正确。")
-        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or not 1 <= timeout <= 60:
-            raise BankError(400, "INVALID_MODEL_TIMEOUT", "超时时间须为 1 至 60 秒。")
+        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or not (timeout == 0 or 1 <= timeout <= 3600):
+            raise BankError(400, "INVALID_MODEL_TIMEOUT", "填写 0 表示不限等待时间，或填写 1 至 3600 秒。")
         return api_key.strip(), base_url, model.strip(), float(timeout)
 
     def configure(self, user_id, provider_id, payload):
@@ -377,6 +383,7 @@ class ModelCenter:
             "label": provider["label"], "model": provider["model"],
             "scope": "personal" if self._personal_base(effective) is not None else ("local" if effective == "rules" else "platform"),
             "usedForThisMessage": used,
+            "attemptedForThisMessage": used or bool(result.get('modelSynthesis',{}).get('attempted')),
         }
         if failure_reason:
             result["modelRuntime"].update(

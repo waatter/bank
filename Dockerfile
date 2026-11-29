@@ -13,6 +13,7 @@ COPY backend ./backend
 COPY assets ./assets
 COPY reports ./reports
 COPY VERSION index.html demo.html study.html ./
+COPY oauth-callback.html ./
 
 RUN useradd --create-home --uid 10001 tropos \
     && mkdir -p /data \

@@ -53,6 +53,7 @@ class PackageTests(unittest.TestCase):
     def test_allowlist_root_layout_and_public_deployment(self):
         allowed = {
             "VERSION", "README.md", "Dockerfile", ".env.example", "requirements.txt", "index.html", "demo.html", "study.html",
+            "oauth-callback.html", "一键启动-TROPOS.cmd", "deploy/integrations.example.json",
             "backend/app.py", "backend/fixtures.json", "assets/ui.js", "assets/fonts/font.woff2",
             "eval/cases.json", "tests/test_demo.py", "docs/guide.md", "scripts/run.sh",
             "reports/evaluation.json", "deploy/README.md", "deploy/prepare.sh", "deploy/Caddyfile",

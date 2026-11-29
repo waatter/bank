@@ -52,6 +52,44 @@ class LifeServiceTests(unittest.TestCase):
     def approval(self, state):
         return dict(version=state['version'], accountRevision=state['snapshot']['user']['revision'], confirmation=True)
 
+    def test_refresh_dismisses_only_cancelled_rows_and_persists_without_financial_changes(self):
+        state = self.add()
+        cancelled_id = state['scenes'][-1]['id']
+        state = self.life.cancel_scene(self.c, cancelled_id, {'version': state['version'], 'confirmation': True})
+        state = self.add()
+        draft_id = state['scenes'][-1]['id']
+        state = self.add()
+        committed_id = state['scenes'][-1]['id']
+        state = self.life.commit_scene(self.c, committed_id, self.approval(state))
+        before = self.bank.snapshot(self.c)
+        version = state['version']
+        refreshed = self.life.refresh_list(self.c)
+        self.assertEqual(refreshed['clearedCount'], 1)
+        self.assertEqual(refreshed['version'], version)
+        self.assertEqual(self.bank.snapshot(self.c), before)
+        self.assertEqual({s['id'] for s in refreshed['scenes']}, {draft_id, committed_id})
+        self.assertEqual(LifeService(self.bank).get(self.c)['scenes'], refreshed['scenes'])
+        with self.bank._db() as db:
+            history = self.life._scene(db, self.c, cancelled_id)
+        self.assertEqual(history['status'], 'cancelled')
+        self.assertIn('dismissedAt', history)
+        again = self.life.refresh_list(self.c)
+        self.assertEqual(again['clearedCount'], 0)
+        self.assertEqual(again['scenes'], refreshed['scenes'])
+        self.assertEqual(again['version'], version)
+
+    def test_refresh_is_account_scoped_and_requires_consent(self):
+        for user_id in (self.a, self.c):
+            state = self.add(user_id)
+            self.life.cancel_scene(user_id, state['scenes'][-1]['id'], {'version': state['version'], 'confirmation': True})
+        other = self.life.get(self.a)
+        self.life.refresh_list(self.c)
+        self.assertEqual(self.life.get(self.a), other)
+        no_consent = self.bank.session('B')['snapshot']['user']['id']
+        with self.assertRaises(BankError) as caught:
+            self.life.refresh_list(no_consent)
+        self.assertEqual(caught.exception.status, 403)
+
     def test_defaults_and_reads_do_not_persist_or_mutate_ledger(self):
         before = self.bank.snapshot(self.c)
         state = self.life.get(self.c)
