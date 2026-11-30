@@ -1206,8 +1206,8 @@ body.present-mode .slide.active-slide { display: flex; }
   display: block;
   margin-bottom: 6px;
 }
-.compact-table th { font-size: 20px; padding: 10px 12px; }
-.compact-table td { font-size: 19.5px; padding: 10px 12px; line-height: 1.44; }
+.compact-table th { font-size: 22px; padding: 12px 14px; }
+.compact-table td { font-size: 21.5px; padding: 12px 14px; line-height: 1.44; }
 
 /* ==================== Slide 08：独立 Thank You / Q&A 尾页 ==================== */
 .slide.thank-slide {
@@ -1330,9 +1330,9 @@ body.present-mode .slide.active-slide { display: flex; }
 }
 .roadmap-left p {
   font-family: var(--font-song);
-  font-size: 22px;
-  line-height: 1.68;
-  color: rgba(250, 247, 240, 0.88);
+  font-size: 24.5px;
+  line-height: 1.64;
+  color: rgba(250, 247, 240, 0.90);
 }
 .roadmap-right {
   position: relative;
@@ -1360,7 +1360,7 @@ body.present-mode .slide.active-slide { display: flex; }
 }
 .rm-group h4 {
   font-family: var(--font-kai);
-  font-size: 25px;
+  font-size: 27px;
   color: var(--vermilion);
   padding-bottom: 8px;
   border-bottom: 1.5px solid var(--clay);
@@ -1384,19 +1384,19 @@ body.present-mode .slide.active-slide { display: flex; }
 .rm-item:hover { background: rgba(35, 56, 82, 0.06); }
 .rm-code {
   font-family: var(--font-en-num);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--slate);
 }
 .rm-text strong {
   font-family: var(--font-kai);
-  font-size: 23px;
+  font-size: 25px;
   color: var(--ink);
   display: block;
 }
 .rm-text span {
   font-family: var(--font-fangsong);
-  font-size: 21px;
+  font-size: 22.5px;
   color: var(--ink-muted);
 }
 
@@ -1450,9 +1450,19 @@ body.present-mode .slide.active-slide { display: flex; }
 .app-col {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 26px;
+  justify-content: space-between;
+  gap: 22px;
   min-height: 0;
+}
+.app-col > div:only-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.app-col > div:only-child > .app-ul,
+.app-col > div:only-child > .num-track {
+  flex: 1;
+  justify-content: space-between;
 }
 .app-col.ruled {
   border-left: 1.5px solid rgba(35, 56, 82, 0.2);
@@ -1460,7 +1470,7 @@ body.present-mode .slide.active-slide { display: flex; }
 }
 .app-sec-h {
   font-family: var(--font-kai);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
   color: var(--slate);
   padding-bottom: 10px;
@@ -1474,8 +1484,8 @@ body.present-mode .slide.active-slide { display: flex; }
   flex-direction: column;
   gap: 18px;
   font-family: var(--font-song);
-  font-size: 24.5px;
-  line-height: 1.60;
+  font-size: 25.5px;
+  line-height: 1.56;
   color: var(--ink-body);
 }
 .app-ul li {
@@ -1489,8 +1499,8 @@ body.present-mode .slide.active-slide { display: flex; }
   color: var(--clay);
   font-size: 20px;
 }
-.app-table th { font-size: 22px; padding: 12px 16px; }
-.app-table td { font-size: 21px; padding: 12px 16px; line-height: 1.50; }
+.app-table th { font-size: 23px; padding: 13px 16px; }
+.app-table td { font-size: 22px; padding: 13px 16px; line-height: 1.48; }
 
 /* Pattern R2 等宽流程轨（A05 / A08） */
 .flow-row-3 {
@@ -1507,7 +1517,7 @@ body.present-mode .slide.active-slide { display: flex; }
   background: rgba(255, 253, 248, 0.88);
   border: 1.4px solid rgba(35, 56, 82, 0.35);
   border-top: 5px solid var(--slate);
-  padding: 22px 22px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -1520,10 +1530,10 @@ body.present-mode .slide.active-slide { display: flex; }
   border-top-color: var(--vermilion);
   background: var(--vermilion-soft);
 }
-.flow-box .step-no { font-family: var(--font-en-caps); font-size: 16px; font-weight: 700; color: var(--slate); letter-spacing: 0.1em; }
+.flow-box .step-no { font-family: var(--font-en-caps); font-size: 17px; font-weight: 700; color: var(--slate); letter-spacing: 0.1em; }
 .flow-box.plan .step-no { color: var(--vermilion); }
-.flow-box h4 { font-family: var(--font-kai); font-size: 26px; font-weight: 700; color: var(--ink); }
-.flow-box p { font-family: var(--font-song); font-size: 22px; line-height: 1.52; color: var(--ink-body); }
+.flow-box h4 { font-family: var(--font-kai); font-size: 27.5px; font-weight: 700; color: var(--ink); }
+.flow-box p { font-family: var(--font-song); font-size: 23px; line-height: 1.48; color: var(--ink-body); }
 .flow-arrow {
   display: flex;
   align-items: center;
@@ -1563,5 +1573,5 @@ body.present-mode .slide.active-slide { display: flex; }
   align-items: center;
   justify-content: center;
 }
-.num-track strong { font-family: var(--font-kai); font-size: 25px; color: var(--ink); display: block; margin-bottom: 4px; }
-.num-track span { font-family: var(--font-song); font-size: 22.5px; line-height: 1.52; color: var(--ink-body); }
+.num-track strong { font-family: var(--font-kai); font-size: 26.5px; color: var(--ink); display: block; margin-bottom: 4px; }
+.num-track span { font-family: var(--font-song); font-size: 24px; line-height: 1.50; color: var(--ink-body); }

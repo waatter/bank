@@ -61,7 +61,7 @@
           </p>
 
           <div class="cover-meta-line">
-            <span>团队：咪咪大王队（刘水、余冠辰）</span>
+            <span>团队：咪咪大王队</span>
             <span class="sep">·</span>
             <span>代码基准：<span class="mono">waatter/bank · v3.2.10</span></span>
             <span class="sep">·</span>
@@ -788,7 +788,7 @@
           <div>
             <h3>TROPOS v3.2.10 · 下一代处境驱动自适应银行智能体（Adaptive to Every Financial Life）</h3>
             <p>
-              <strong>复旦大学经济学院 · 咪咪大王队</strong>（刘水、余冠辰） &nbsp;·&nbsp; <span class="mono">github.com/waatter/bank</span><br/>
+              <strong>复旦大学经济学院 · 咪咪大王队</strong> &nbsp;·&nbsp; <span class="mono">github.com/waatter/bank</span><br/>
               本地演示：<span class="mono">127.0.0.1:8765/demo.html</span> &nbsp;·&nbsp; <strong>知己 ETHOS · 善谋 METIS · 择时 KAIROS · 守诺 ARGOS</strong>
             </p>
           </div>
@@ -896,11 +896,11 @@
         <div class="app-split-wide">
           <div class="app-col">
             <div>
-              <div class="formbox" style="font-size: 24px;">
+              <div class="formbox" style="font-size: 26px;">
                 <span class="mkey">C<sub>0</sub></span> = B − D &nbsp;|&nbsp;
                 <span class="mkey">C<sub>t</sub></span> = C<sub>t−1</sub> − d + F<sub>t</sub> (t=1…30) &nbsp;|&nbsp;
                 <span class="malert">G</span> = max(0, R − C<sub>min</sub>)<br/>
-                <span style="font-size: 21px; color: var(--ink-body);">非必需支出建议策略上限：<span class="mkey">U</span> = max{0, min(P, B − R, C<sub>min</sub> − R)}</span>
+                <span style="font-size: 23px; color: var(--ink-body);">非必需支出建议策略上限：<span class="mkey">U</span> = max{0, min(P, B − R, C<sub>min</sub> − R)}</span>
               </div>
             </div>
 
@@ -942,7 +942,7 @@
                 </tbody>
               </table>
             </div>
-            <div style="font-family: var(--font-fangsong); font-size: 20px; color: var(--ink-body); padding-top: 10px; border-top: 1px solid rgba(35,56,82,0.16);">
+            <div style="font-family: var(--font-fangsong); font-size: 22.5px; color: var(--ink-body); padding-top: 12px; border-top: 1px solid rgba(35,56,82,0.16);">
               <span class="key">核验依据：</span>全套实现见 <span class="mono">backend/service.py::BankService._cash_insights</span> 与技术文档 §3.2–3.3。
             </div>
           </div>
@@ -987,7 +987,7 @@
           <div class="app-col" style="justify-content: space-between;">
             <div>
               <div class="app-sec-h">I · 四情景 × 三方案词典序与 ETHOS-R2 约束</div>
-              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 21.5px; line-height: 1.56;">
+              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 23px; line-height: 1.50;">
                 <li><strong>四类真实压力情景：</strong>基准、收入延期、突发支出、延期与突发叠加。</li>
                 <li><strong>严格词典序（束宽 128）：</strong>（1）违约垫付缺口最小 &rarr; （2）逾期件数最少 &rarr; （3）调整成本最小（<strong>必需 100 / 重要 30 / 可调 5</strong>）。</li>
                 <li><strong>硬边界：</strong>必需项目绝不推迟；除正常余额或已明示应急金外不虚构支付力。</li>
@@ -996,7 +996,7 @@
             </div>
 
             <div>
-              <div class="app-sec-h" style="font-size: 24px; margin-bottom: 8px;">II · 30 案例 360 路径基准实测对照（暴力校对 0 误差）</div>
+              <div class="app-sec-h" style="font-size: 26px; margin-bottom: 8px;">II · 30 案例 360 路径基准实测对照（暴力校对 0 误差）</div>
               <table class="booktabs compact-table">
                 <thead>
                   <tr><th>方案策略</th><th class="num-r">最坏缺口均值</th><th class="num-r">平均调整成本</th><th>核心特点</th></tr>
@@ -1015,21 +1015,21 @@
           <div class="app-col" style="justify-content: space-between;">
             <div>
               <div class="app-sec-h">III · 长期储蓄目标联动算式与知远验算</div>
-              <div class="formbox" style="font-size: 21.5px; margin-top: 12px;">
+              <div class="formbox" style="font-size: 23px; margin-top: 12px;">
                 月可增储蓄 <span class="mkey">S</span> = I − pd − F &nbsp;&nbsp;|&nbsp;&nbsp; 剩余目标 R<sub>g</sub> = max(0, T − C)<br/>
                 预计完成月数 <span class="mkey">m</span> = ceil(R<sub>g</sub> / S) &nbsp;&nbsp;|&nbsp;&nbsp; 突发 E 后 <span class="malert">m'</span> = ceil((R<sub>g</sub> + E) / S)<br/>
                 保原期限需每月多存：<span class="malert">ΔS</span> = ceil((R<sub>g</sub> + E) / m) − S
               </div>
 
-              <div class="app-sec-h red" style="margin-top: 22px;">知远实算复核（2026-11-21 审稿验证例）</div>
-              <ul class="app-ul" style="margin-top: 12px; gap: 13px; font-size: 21.5px; line-height: 1.56;">
+              <div class="app-sec-h red" style="margin-top: 20px;">知远实算复核（2026-11-21 审稿验证例）</div>
+              <ul class="app-ul" style="margin-top: 12px; gap: 13px; font-size: 23px; line-height: 1.50;">
                 <li><strong>基本盘：</strong>月入 I = ¥14,000，日常预算 pd = ¥2,700，固定账单 F = ¥5,136 &rArr; 月可增储蓄 <span class="key">S = ¥6,164</span>。</li>
                 <li><strong>原计划：</strong>家庭旅行 T = ¥9,000、已攒 C = ¥3,000 &rArr; 余缺 R<sub>g</sub> = ¥6,000，1 个月达成（m = 1）。</li>
                 <li><strong>突发维修 E = ¥1,200：</strong>总缺口升至 ¥7,200 &rArr; 同口径自动重算顺延为 <strong>2 个月</strong>（m' = 2）；若强保 1 个月原期，须每月多存 <span class="alert">¥1,036</span>——只改时间表，绝不擅动余额。</li>
               </ul>
             </div>
 
-            <div class="keybox" style="padding: 13px 20px; font-size: 19.5px;">
+            <div class="keybox" style="padding: 15px 22px; font-size: 22px;">
               <span class="key">有意保守口径：</span>本期固定账单全额计为月均开销（不预设加薪、理财收益或账单消失），且测算绝不产生隐性付款或自动转存动作。
             </div>
           </div>
@@ -1075,16 +1075,16 @@
             <svg viewBox="0 0 980 650" width="100%" height="100%">
               <!-- 1. 表现层 -->
               <rect x="14" y="14" width="952" height="110" fill="rgba(35,56,82,0.05)" stroke="#233852" stroke-width="1.6"/>
-              <text x="490" y="54" text-anchor="middle" font-size="25" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">浏览器表现层（index.html / demo.html · sessionStorage 存对话与自适应指针）</text>
-              <text x="490" y="92" text-anchor="middle" font-size="20" fill="#655D53" font-family="FZShuSongLocal, serif">我的银行（ETHOS）/ 事务办理 / 生活与长期规划 / 财智报告 / 机构授权与长辈白话模式</text>
+              <text x="490" y="54" text-anchor="middle" font-size="25.5" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">浏览器表现层（index.html / demo.html · sessionStorage 存对话与自适应指针）</text>
+              <text x="490" y="92" text-anchor="middle" font-size="21.5" fill="#4B443C" font-family="FZShuSongLocal, serif">我的银行（ETHOS）/ 事务办理 / 生活与长期规划 / 财智报告 / 机构授权与长辈白话模式</text>
 
               <line x1="490" y1="124" x2="490" y2="164" stroke="#9D7135" stroke-width="2.2"/>
               <polygon points="490,170 483,157 497,157" fill="#9D7135"/>
 
               <!-- 2. HTTP 接入与安全网关 -->
               <rect x="14" y="172" width="952" height="102" fill="rgba(168,50,38,0.06)" stroke="#A83226" stroke-width="2"/>
-              <text x="490" y="212" text-anchor="middle" font-size="25" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif">HTTP 接入与安全网关（backend/server.py）</text>
-              <text x="490" y="248" text-anchor="middle" font-size="19" fill="#2A2622" font-family="FiraCodeLocal, monospace">Host / Origin / Sec-Fetch-Site 校验 · scrypt 鉴权会话 · readConsent 强制落盘检查</text>
+              <text x="490" y="212" text-anchor="middle" font-size="25.5" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif">HTTP 接入与安全网关（backend/server.py）</text>
+              <text x="490" y="248" text-anchor="middle" font-size="20" fill="#23201D" font-family="FiraCodeLocal, monospace">Host / Origin / Sec-Fetch-Site 校验 · scrypt 鉴权会话 · readConsent 强制落盘检查</text>
 
               <line x1="250" y1="274" x2="250" y2="322" stroke="#9D7135" stroke-width="2" stroke-dasharray="6 4"/>
               <line x1="730" y1="274" x2="730" y2="322" stroke="#233852" stroke-width="2.2"/>
@@ -1092,30 +1092,30 @@
 
               <!-- 3. 左：受限智能编排 | 右：确定性内核 -->
               <rect x="14" y="330" width="452" height="150" fill="rgba(157,113,53,0.08)" stroke="#9D7135" stroke-width="1.8" stroke-dasharray="6 4"/>
-              <text x="240" y="368" text-anchor="middle" font-size="24" font-weight="700" fill="#875B21" font-family="FZKaiLocal, serif">受限智能编排（无执行权）</text>
-              <text x="240" y="400" text-anchor="middle" font-size="15" fill="#655D53" font-family="FiraCodeLocal, monospace">model.py · conversation.py · agent_ops.py</text>
-              <text x="240" y="434" text-anchor="middle" font-size="19" fill="#2A2622" font-family="FZShuSongLocal, serif">意图解构 · 生成候选草案 · 只读财经摘要</text>
-              <text x="240" y="462" text-anchor="middle" font-size="17" fill="#A83226" font-family="FZKaiLocal, serif">（禁止产出或篡改任意账户数字与权限上限）</text>
+              <text x="240" y="368" text-anchor="middle" font-size="25" font-weight="700" fill="#875B21" font-family="FZKaiLocal, serif">受限智能编排（无执行权）</text>
+              <text x="240" y="400" text-anchor="middle" font-size="17" fill="#4B443C" font-family="FiraCodeLocal, monospace">model.py · conversation.py · agent_ops.py</text>
+              <text x="240" y="434" text-anchor="middle" font-size="20.5" fill="#23201D" font-family="FZShuSongLocal, serif">意图解构 · 生成候选草案 · 只读财经摘要</text>
+              <text x="240" y="464" text-anchor="middle" font-size="18.5" fill="#A83226" font-family="FZKaiLocal, serif">（禁止产出或篡改任意账户数字与权限上限）</text>
 
               <rect x="514" y="330" width="452" height="150" fill="rgba(35,56,82,0.08)" stroke="#233852" stroke-width="2.2"/>
-              <text x="740" y="368" text-anchor="middle" font-size="24" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">确定性业务内核（ARGOS + METIS）</text>
-              <text x="740" y="400" text-anchor="middle" font-size="15" fill="#655D53" font-family="FiraCodeLocal, monospace">service.py · life_planner.py · insights.py</text>
-              <text x="740" y="434" text-anchor="middle" font-size="19" fill="#2A2622" font-family="FZShuSongLocal, serif">整数分精确预测 · 600s 锁定 · 幂等发券确认</text>
-              <text x="740" y="462" text-anchor="middle" font-size="17" fill="#233852" font-family="FZKaiLocal, serif">（持全部写账本与金额门限唯一控制权）</text>
+              <text x="740" y="368" text-anchor="middle" font-size="25" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">确定性业务内核（ARGOS + METIS）</text>
+              <text x="740" y="400" text-anchor="middle" font-size="17" fill="#4B443C" font-family="FiraCodeLocal, monospace">service.py · life_planner.py · insights.py</text>
+              <text x="740" y="434" text-anchor="middle" font-size="20.5" fill="#23201D" font-family="FZShuSongLocal, serif">整数分精确预测 · 600s 锁定 · 幂等发券确认</text>
+              <text x="740" y="464" text-anchor="middle" font-size="18.5" fill="#233852" font-family="FZKaiLocal, serif">（持全部写账本与金额门限唯一控制权）</text>
 
               <!-- 4. 左：外部受控适配 | 右：SQLite 账本 -->
               <line x1="240" y1="480" x2="240" y2="516" stroke="#9D7135" stroke-width="1.8"/>
               <line x1="740" y1="480" x2="740" y2="516" stroke="#233852" stroke-width="2.2"/>
 
-              <rect x="14" y="518" width="452" height="122" fill="rgba(255,253,248,0.85)" stroke="#655D53" stroke-width="1.6"/>
-              <text x="240" y="556" text-anchor="middle" font-size="23" font-weight="700" fill="#1A1816" font-family="FZKaiLocal, serif">外部受控适配（只读 / 隔离凭证）</text>
-              <text x="240" y="590" text-anchor="middle" font-size="17" fill="#2A2622" font-family="FZShuSongLocal, serif">BYOK（仅内存）· 新浪/Wind/东财/iFinD 只读</text>
-              <text x="240" y="618" text-anchor="middle" font-size="17" fill="#A83226" font-family="FZKaiLocal, serif">官方跑腿组件独立授权目录（不扣合成余额）</text>
+              <rect x="14" y="518" width="452" height="122" fill="rgba(255,253,248,0.85)" stroke="#4B443C" stroke-width="1.6"/>
+              <text x="240" y="556" text-anchor="middle" font-size="24" font-weight="700" fill="#1A1816" font-family="FZKaiLocal, serif">外部受控适配（只读 / 隔离凭证）</text>
+              <text x="240" y="590" text-anchor="middle" font-size="18.5" fill="#23201D" font-family="FZShuSongLocal, serif">BYOK（仅内存）· 新浪/Wind/东财/iFinD 只读</text>
+              <text x="240" y="620" text-anchor="middle" font-size="18.5" fill="#A83226" font-family="FZKaiLocal, serif">官方跑腿组件独立授权目录（不扣合成余额）</text>
 
               <rect x="514" y="518" width="452" height="122" fill="rgba(255,253,248,0.85)" stroke="#233852" stroke-width="1.6"/>
-              <text x="740" y="556" text-anchor="middle" font-size="23" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">SQLite 合成账本与审计（user_id 隔离）</text>
-              <text x="740" y="590" text-anchor="middle" font-size="16" fill="#2A2622" font-family="FiraCodeLocal, monospace">accounts · entries · transactions</text>
-              <text x="740" y="618" text-anchor="middle" font-size="16" fill="#655D53" font-family="FiraCodeLocal, monospace">proposals · profiles · audit_events</text>
+              <text x="740" y="556" text-anchor="middle" font-size="24" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">SQLite 合成账本与审计（user_id 隔离）</text>
+              <text x="740" y="590" text-anchor="middle" font-size="17.5" fill="#23201D" font-family="FiraCodeLocal, monospace">accounts · entries · transactions</text>
+              <text x="740" y="620" text-anchor="middle" font-size="17.5" fill="#4B443C" font-family="FiraCodeLocal, monospace">proposals · profiles · audit_events</text>
             </svg>
           </div>
 
@@ -1132,7 +1132,7 @@
 
             <div>
               <div class="app-sec-h">为何坚决采用零重型框架底座？</div>
-              <p style="font-family: var(--font-song); font-size: 21px; line-height: 1.62; color: var(--ink-body); margin-top: 10px;">
+              <p style="font-family: var(--font-song); font-size: 24.5px; line-height: 1.62; color: var(--ink-body); margin-top: 12px;">
                 全仓仅依赖 <strong>Python 3.11+ 标准库与 SQLite</strong>，把工程复杂度集中在五层安全边界与局部事务约束，从而能在评委本地或断网考场秒级零依赖复现。
               </p>
             </div>
@@ -1187,7 +1187,7 @@
               </ol>
             </div>
 
-            <div class="warnbox" style="padding: 14px 20px;">
+            <div class="warnbox" style="padding: 16px 22px; font-size: 22.5px;">
               <strong style="color: var(--vermilion);">多步任务诚实终态（最多 8 个子分句）：</strong>
               执行仅表示各独立原子步的聚合状态（允许部分成功与部分失败），不回滚已入账前置步；不同步伪装全部成功（统一契约补齐已列 Phase I 优先）。
             </div>
@@ -1210,7 +1210,7 @@
                 </tbody>
               </table>
             </div>
-            <div style="font-family: var(--font-fangsong); font-size: 20px; color: var(--ink-muted);">
+            <div style="font-family: var(--font-fangsong); font-size: 22.5px; color: var(--ink-body);">
               <span class="key">原子校验底线：</span>借方合计与贷方合计恒等于零，否则整个 SQLite 事务回滚，账本绝不留半条脏分录。
             </div>
           </div>
@@ -1277,7 +1277,7 @@
           <div class="app-col">
             <div>
               <div class="app-sec-h">I · 模型中心统一抽象与回退韧性</div>
-              <ul class="app-ul" style="margin-top: 12px;">
+              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 23.5px; line-height: 1.50;">
                 <li><strong>三层模型分配：</strong>本地确定性规则兜底（毫秒级响应）、平台统配网关、用户自有 BYOK 秘钥。</li>
                 <li><strong>无 Key 即稳态：</strong>哪怕完全断开外部 LLM API，账户查账、31 日安全测算与转账提议、防注入闸门依然 100% 正常工作。</li>
                 <li><strong>零落盘策略：</strong>用户提交的 <span class="mono">api_key</span> 按 <span class="mono">user_id</span> 隔离留存后端进程内存，进程重启即彻底清除，绝不写入 SQLite 或任何日志。</li>
@@ -1291,7 +1291,7 @@
           <div class="app-col">
             <div>
               <div class="app-sec-h red">II · 反注入清洗与长辈无障碍交互</div>
-              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 21.5px; line-height: 1.56;">
+              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 23.5px; line-height: 1.50;">
                 <li><strong>主动账单隔离：</strong>账单摘要与附言先过特征规则与提示词隔离，阻断类似“0.01 元附言要求立刻转出 5000 元”的间接注入。</li>
                 <li><strong>结构化严审与降级：</strong>校验必填字段、合法枚举与白名单；若模型输出越过服务端预算上限，自动回退本地安全方案。</li>
                 <li><strong>白话与长辈模式（v3.2.10）：</strong>针对老年客群提供高对比大字与无行话提示，用确定性规则兜底关键核对，防止长辈误触风险操作。</li>
@@ -1301,7 +1301,7 @@
           </div>
         </div>
 
-        <div class="keybox slate" style="padding: 15px 24px; font-size: 20.5px;">
+        <div class="keybox slate" style="padding: 16px 24px; font-size: 22.5px;">
           <span class="key">联网证据链与能力透明公示：</span>OpenAI（Responses Web Search）、DeepSeek（Search API）与 Kimi（Search Pro）的检索结果均作为不可信只读证据交由模型整理，最终在前端展示真实出处链接（无来源绝不伪装联网）；模型中心清晰拆分“本页面已支持”与“仅服务商 API 支持、页面尚未开放”两类能力，绝不虚报功能。
         </div>
       </div>
@@ -1363,7 +1363,7 @@
           <div class="app-col">
             <div>
               <div class="app-sec-h">已落地：三层账号隔离与会后即时清零</div>
-              <ul class="app-ul" style="margin-top: 12px; gap: 13px; font-size: 21px; line-height: 1.54;">
+              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 23.5px; line-height: 1.50;">
                 <li><strong>独立账本与限流锁：</strong>自主注册分配唯一 <span class="mono">user_id</span> 隔离合成账本；连续 5 次输错口令锁 15 分钟，重置密码瞬间作废全部历史会话。</li>
                 <li><strong>跨端口零越权绑定：</strong>多账户并发同机演示时，每条读写与个人模型配置严格绑定当前会话归属用户，互不串库、明文密钥绝不入库。</li>
                 <li><strong>15 分钟一次性找回：</strong>邮箱验证与密码重置采用 15 分钟单次消费随机链接，配合防重放 TOTP 动态码与一次性恢复码护航。</li>
@@ -1374,7 +1374,7 @@
           <div class="app-col">
             <div>
               <div class="app-sec-h red">生产上线前置红线（透明清账）</div>
-              <ul class="app-ul" style="margin-top: 12px; gap: 13px; font-size: 21px; line-height: 1.54;">
+              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 23.5px; line-height: 1.50;">
                 <li><strong>存储透明加密与 KMS：</strong>当前本地 SQLite 依赖系统磁盘权限，未启用文件级加密（如 SQLCipher）或云端 KMS 密钥托管轮转。</li>
                 <li><strong>公网与真钱鉴权边界：</strong>当前身份层不含实名、活体及银行卡四要素核验；正式商业部署前须落地独立网关鉴权与第三方渗透审计。</li>
                 <li><strong>公网部署隔离建议：</strong>共享 A/B/C 演示身份专为评委本地三分钟体验保留，公网独立环境须关闭共享默认账号并启用 HTTPS 与正式 SMTP。</li>
@@ -1522,7 +1522,7 @@
           <div class="app-col">
             <div>
               <div class="app-sec-h">预留的内部标准接口与单向事实原则</div>
-              <ul class="app-ul" style="margin-top: 12px; gap: 16px; font-size: 22px; line-height: 1.58;">
+              <ul class="app-ul" style="margin-top: 12px;">
                 <li><strong>统一内部连接器：</strong><span class="mono">/api/connectors/{provider}/link</span>、授权列表 <span class="mono">/accounts</span>、只读流水接口与停用删除已全数预置，但不开放自动真实扣款（不连通用 <span class="mono">/transfer</span>）。</li>
                 <li><strong>回调防伪与最小范围：</strong>每次跳转严格绑定当前用户会话与 10 分钟一次性 <span class="mono">state</span>，超时或重放立即拒绝，绝不将“跳转成功”误报为已接通真实账户。</li>
                 <li><strong>单一事实源原则：</strong>一旦接入真实外部流水，机构流水即为账户状态唯一事实源，与本地合成账本只作同口径比对而不互相覆盖篡改。</li>
@@ -1621,7 +1621,7 @@
           </tbody>
         </table>
 
-        <div class="resultbox" style="padding: 15px 24px;">
+        <div class="resultbox" style="padding: 16px 24px; font-size: 23px;">
           <strong>完整报告索引（一页直达）：</strong>
           <span class="mono">reports/evaluation.md</span> ·
           <span class="mono">reports/life-planning.md</span> ·
@@ -1669,7 +1669,7 @@
           <div class="app-col">
             <div>
               <div class="app-sec-h">对零售银行的四大核心价值（规划预测）</div>
-              <ul class="app-ul" style="margin-top: 14px; gap: 20px; font-size: 22.5px; line-height: 1.60;">
+              <ul class="app-ul" style="margin-top: 14px;">
                 <li><strong class="key">降本与消歧：</strong>在转账提议与申购决策前自动完成 31 日现金底线校验与同名消歧，从源头减少逾期透支与后续客服纠纷处理压力。</li>
                 <li><strong class="key">守住销售适当性红线：</strong><span class="mono">ETHOS-R2</span> 明确区分受保护口吻、生活底线与可支配投资池，天然阻止向流动性匮乏或超负债高危客群推销高波动产品。</li>
                 <li><strong class="key">沉淀高粘性资金习惯：</strong>把银行 App 从只提供单笔操作的产品货架，升级为围绕房租、教育与出行发力的一体化财务中枢，长期巩固沉淀活期与计划储蓄。</li>
@@ -1681,7 +1681,7 @@
           <div class="app-col ruled">
             <div>
               <div class="app-sec-h">三阶段落地与轻量化交付优势（规划方向）</div>
-              <ul class="app-ul" style="margin-top: 14px; gap: 20px; font-size: 22.5px; line-height: 1.60;">
+              <ul class="app-ul" style="margin-top: 14px;">
                 <li><strong>第一阶段（内嵌沙箱与投教组件）：</strong>以轻量级可独立部署引擎接入数字人理财专区，先向新客与长辈客群提供身份“体检 + 算清再动”辅助工具。</li>
                 <li><strong>第二阶段（合资银保账务协同）：</strong>在银行开放平台正式核准授权与风控并网后，对接账单与定期资金规则协同，使智能体直接对齐机构风控审计报表。</li>
                 <li><strong>第三阶段（订阅制 SaaS / 联合部署）：</strong>按月活账户数或 API 调用量向机构提供部署授权与 MCP 只读合规报告服务。</li>
@@ -1741,7 +1741,7 @@
                 <li><strong class="key">2026-11-29 · 发布 TROPOS v3.2.10：</strong>新增新浪/Wind/东方财富/iFinD 共享只读财经检索、模型强引用核验 <span class="mono">[R1]</span>、长辈白话模式与美团官方跑腿隔离组件，全栈回归推至 <strong>Python 634/645（含 47 项复测）· Node 130/130</strong>。</li>
               </ul>
             </div>
-            <div style="font-family: var(--font-fangsong); font-size: 20px; color: var(--ink-muted); padding-top: 10px; border-top: 1px solid rgba(35,56,82,0.16);">
+            <div style="font-family: var(--font-fangsong); font-size: 22.5px; color: var(--ink-body); padding-top: 12px; border-top: 1px solid rgba(35,56,82,0.16);">
               打包发布包校验基线：<span class="mono">releases/v3.2.10/tropos3.2.10.zip</span>（附 SHA-256 校验与清单）
             </div>
           </div>
