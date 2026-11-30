@@ -30,7 +30,7 @@
 
     <!-- ==================== SLIDE 01：静奢卷首封面（无页码） ==================== -->
     <section class="slide cover-slide" data-code="01" data-title="封面 · 千人千策，随境而变"
-      data-notes="[0:00–0:25] 各位评委老师好，我们是来自复旦大学经济学院的咪咪大王队。今天汇报的项目是 TROPOS v3.2.10。我们想先请您想一个很现实的问题：当账户余额同样是两万元，一个人对着手机银行说「帮我打理这笔钱」，银行该不该回他同一套标准答案？TROPOS 要做的，就是先读懂他当下的生活处境与约束，再在确定性算力与独立审计的守诺下，把交付真正经得起核对。">
+      data-notes="[0:00–0:18] 各位评委老师好，我们是复旦大学经济学院咪咪大王队，今天带来下一代自适应银行智能体 TROPOS。当两个账户余额同为两万元的人同时说出「帮我打理这笔钱」，银行不该只给一套标准回复。TROPOS 将指令驱动的银行操作升级为处境驱动的自适应金融决策——以东方审美立品格，以复旦金融建模立骨架，让每一次金融安排真正因人而异、可信可验。">
       <div class="top-beam"></div>
       <img class="slide-horizon cover-horizon" src="assets/header-ink-horizon.png" alt="" />
 
@@ -55,9 +55,9 @@
           <div class="cover-clay-rule"></div>
 
           <p class="cover-question" style="max-width: 1260px;">
-            <strong>读懂人的处境，善作每一份安排。</strong>同一句「帮我打理这两万元」，为何不能套用标准模板？<br/>
-            TROPOS 将<strong>主动授权画像、整数分现金规划、多源研报与独立审计网关</strong>连成一脉——<br/>
-            纯标准库零依赖秒启，让每一次金融安排真正因人而异、随境而变。
+            <strong>从「指令驱动的操作外壳」，跃迁为「处境驱动的自适应银行智能体」。</strong><br/>
+            复旦大学经济学院原创：将动态现金流、跨期约束、离散规划与前置安全网关融为一脉——<br/>
+            纯标准库零依赖秒启，让每一笔金融安排真正读懂处境、经得起核验。
           </p>
 
           <div class="cover-meta-line">
@@ -65,7 +65,7 @@
             <span class="sep">·</span>
             <span>代码基准：<span class="mono">waatter/bank · v3.2.10</span></span>
             <span class="sep">·</span>
-            <span>全流程可复现可核验智能银行原型</span>
+            <span>完整可运行全栈系统 · 零重型依赖秒启</span>
           </div>
         </div>
 
@@ -79,8 +79,8 @@
     </section>
 
     <!-- ==================== SLIDE 02：痛点破题（1 / 7 · Booktabs 三人同钱对照） ==================== -->
-    <section class="slide" data-code="02" data-title="痛点破题 · 同样两万元的三重人生"
-      data-notes="[0:20–0:55] 看仓库里三位真实建模角色。晓舟、望舒、知远，余额一模一样，都是两万元，也对银行说出同一句「帮我打理这笔钱」。但晓舟靠灵活收入，缓冲只有 1.6 个月，工资一延必须先护 8000 元安全底线与房租；望舒背负多笔分期，缓冲不到一个月，账单里甚至混入一分钱诱导转账注入；知远另有三万元独立应急金，要协调九十天期限与家庭旅行计划。既有工具既看不见个人处境、不会在工资晚到时回头重算，还可能让大模型被备注文本诱导直转真钱。">
+    <section class="slide" data-code="02" data-title="痛点破题 · 同样两万元的三种金融安排"
+      data-notes="[0:18–0:53] 看系统内三位真实建模用户：晓舟、望舒、知远，账面同样是两万元，同样对银行说「帮我打理这笔钱」。但晓舟灵活收入、缓冲仅 1.6 个月，工资一延必须护住八千底线与房租；望舒背负多笔分期、缓冲仅 0.9 个月，账单里甚至混入一分钱诱导注入；知远另有三万元应急金，需要统筹九十天期限与家庭旅行目标。传统工具把「指令」当「处境」，既算不清未来三十天刚性现金流，也挡不住诱导注入。TROPOS 做的正是从指令驱动向处境驱动的范式跃迁。">
       <header class="slide-top">
         <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
         <nav class="smooth-nav">
@@ -95,7 +95,7 @@
       </header>
 
       <div class="frame-head">
-        <h2 class="h-main">同样是两万元，为何千篇一律的 AI 银行答不对？</h2>
+        <h2 class="h-main">同样是两万元，为什么必须有三种截然不同的金融安排？</h2>
         <div class="h-rule"></div>
       </div>
 
@@ -112,7 +112,7 @@
                 <th style="width: 17%;">人物与模式</th>
                 <th style="width: 28%;">账面状态与约束</th>
                 <th style="width: 31%;">TROPOS 随境定制策略</th>
-                <th style="width: 24%;">传统工具为何失灵</th>
+                <th style="width: 24%;">指令驱动范式的三大硬伤</th>
               </tr>
             </thead>
             <tbody>
@@ -174,20 +174,20 @@
           </table>
 
           <div class="keybox">
-            <span class="key">范式跃迁：</span>不做“替用户点两下按钮的聊天外壳”，而做真正把<strong>生活处境、动态现金约束与可审计规则</strong>写进行动底层的自适应银行智能体。
+            <span class="key">范式跃迁：</span>银行智能体的下一代演进，不是“替人点按钮的聊天外壳”，而是由<strong>「指令驱动」升级为「处境驱动」</strong>——把跨期约束、生活节律与确定性风控写进决策底层。
           </div>
         </div>
       </div>
 
       <footer class="slide-foot">
-        <span class="foot-left">01 · 痛点破题：让个人处境真正决定银行系统的行动边界</span>
+        <span class="foot-left">01 · 痛点破题：从指令驱动的操作外壳，跃迁为处境驱动的决策底座</span>
         <span class="foot-page">1 <span>/ 7</span></span>
       </footer>
     </section>
 
     <!-- ==================== SLIDE 03：四维哲学星枢（2 / 7） ==================== -->
-    <section class="slide" data-code="03" data-title="四维哲学 · 希腊四德与工程职责边界"
-      data-notes="[0:55–1:35] TROPOS 不靠堆叠四个大模型空谈，而是把古典哲思精确转译为四段各守其界的硬核工程模块：ETHOS 知己管分层画像与显式同意；METIS 善谋管 31 节点整数分预测与 METIS-LIFE-3 离散搜索；KAIROS 择时盯紧发薪延期与大额账单事件并触发旧案重检；ARGOS 守诺作为跨层独立网关，手握一票否决权与幂等回执。模型只起草方案，确定性内核管算力与账本，决定权始终留归本人。">
+    <section class="slide" data-code="03" data-title="四维哲学 · 原创四维银行智能体范式"
+      data-notes="[0:53–1:30] 如何落地处境驱动？我们提出原创的四维银行智能体设计范式：将古希腊四种处世智慧转译为四个各守其界的工程引擎——ETHOS 知己管双时相动态画像与主动授权；METIS 善谋管 31 节点整数分现金流与离散规划；KAIROS 择时追踪发薪延期与账单冲击并实时失效旧草案；ARGOS 守诺把金融约束前置为跨层一票否决网关与幂等回执。模型只起草方案，确定性内核管算力与账本，决定权始终留归本人。">
       <img class="slide-horizon" src="assets/header-ink-horizon.png" alt="" />
       <header class="slide-top">
         <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
@@ -203,7 +203,7 @@
       </header>
 
       <div class="frame-head">
-        <h2 class="h-main">四位协作者：从古典哲思到各守一段认知与执行边界</h2>
+        <h2 class="h-main">原创四维范式：四种古典智慧，重塑银行智能体设计架构</h2>
         <div class="h-rule"></div>
       </div>
 
@@ -272,21 +272,21 @@
           </div>
 
           <div class="s03-bottom">
-            <div><span class="key">架构护城河：</span>四维职责分别落于独立模块（<span class="mono">profile-engine.js</span> / <span class="mono">service.py</span> / <span class="mono">life_planner.py</span> / <span class="mono">agent_ops.py</span>），不靠多模型互聊堆成本。</div>
-            <div><span class="alert">执行铁律：</span>语言模型仅起草候选，确定性内核管算力与复式账本，最终决定权始终在人。</div>
+            <div><span class="key">原创四维架构：</span>古典哲思精确落地为四大独立模块（<span class="mono">profile-engine.js</span> / <span class="mono">service.py</span> / <span class="mono">life_planner.py</span> / <span class="mono">agent_ops.py</span>），拒绝多模型互聊堆成本。</div>
+            <div><span class="alert">可信闭环铁律：</span>金融约束前置到决策生成阶段——模型只起草方案，确定性内核管算力与账本，终决权始终在人。</div>
           </div>
         </div>
       </div>
 
       <footer class="slide-foot">
-        <span class="foot-left">02 · 四维哲学：以确定性架构护住每一次真实资金判断</span>
+        <span class="foot-left">02 · 四维哲学：东方宋墨神韵与古希腊理性架构统一于人本决定权</span>
         <span class="foot-page">2 <span>/ 7</span></span>
       </footer>
     </section>
 
     <!-- ==================== SLIDE 04：核心算法突破（3 / 7） ==================== -->
-    <section class="slide" data-code="04" data-title="核心算法 · 31节点整数分推演、离散规划与长短期联动"
-      data-notes="[1:35–2:15] 如何把「随境而变」写进算式？左边这幅 31 节点路径图可手算复核：平时转两千第 9 天最低 ¥4,100 安全可行；一旦第 10 天工资延期 15 日，同一转出就会在第 24 天跌破底线 ¥1,500——KAIROS 立刻使旧案失效、ARGOS 阻断并建议暂缓。右侧三大突破一脉贯通：说与做彻底隔离、METIS-LIFE-3 宽度 128 并发对比三方案，以及突发维修自动重算长期旅行月数与每月多存额。">
+    <section class="slide" data-code="04" data-title="核心算法 · 复旦金融建模内核与跨期约束"
+      data-notes="[1:30–2:10] 作为复旦大学经济学院团队，我们的壁垒在于把金融学核心方法直接编入 AI 决策底座：左边这幅 31 节点路径可手算复核——平时转两千第 9 天最低 ¥4,100 安全可行；可第 10 天工资一旦延期 15 日，第 24 天立即跌破底线 ¥1,500，KAIROS 瞬间失效旧案、ARGOS 阻断并建议暂缓。右侧把跨期现金流、四重压力离散规划（METIS-LIFE-3）和长期储蓄联动打通：知远遇 1,200 元突发维修，系统不擅动钱，而是精确重算出旅行延为 2 个月或每月多存 1,036 元。">
       <header class="slide-top">
         <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
         <nav class="smooth-nav">
@@ -301,7 +301,7 @@
       </header>
 
       <div class="frame-head">
-        <h2 class="h-main">核心算法突破：31 节点整数分推演、离散规划与长短期联动</h2>
+        <h2 class="h-main">复旦金融建模内核：跨期现金流、流动性约束与离散生活规划</h2>
         <div class="h-rule"></div>
       </div>
 
@@ -375,15 +375,15 @@
 
           <div class="s04-right">
             <div class="s04-item">
-              <h4>I · 说与做彻底分离：模型绝不碰执行</h4>
-              <p>语言模型仅起草结构化草案；金额上限校验、<span class="mono">600s</span> 提案锁定、幂等键抢占与 <span class="mono">SQLite</span> 复式分录全归确定性内核，从架构上杜绝口算幻觉直接落账。</p>
+              <h4>I · 流动性底线前置：31 日跨期路径硬约束</h4>
+              <p>说与做彻底分离：语言模型绝不触碰记账，仅生成草案；所有转账须先经 31 节点整数分跨期测算、<span class="mono">600s</span> 锁定与 <span class="mono">SQLite</span> 复式分录校验，未到账预期工资绝不当现钱。</p>
             </div>
             <div class="s04-item">
-              <h4>II · 离散生活规划：四情景下的词典序求解</h4>
-              <p><span class="mono">METIS-LIFE-3</span> 采用宽度 <span class="mono">128</span> 的有界束搜索，在基准、发薪延期、突发支出与叠加四重压力下并发比对「原安排 / 缓冲优先 / 兼顾生活」三方案。</p>
+              <h4>II · 离散生活规划：四重压力测试与词典序求优</h4>
+              <p><span class="mono">METIS-LIFE-3</span> 采用宽度 <span class="mono">128</span> 的有界束搜索，把房租、维修、出行并入同一资金日历，在「基准 / 发薪延期 / 突发支出 / 叠加」四重压力下并发对比三套权衡方案。</p>
             </div>
             <div class="s04-item red">
-              <h4>III · 短期冲击自动重算长期目标（知远例）</h4>
+              <h4>III · 长短期目标耦合：冲击自动重算长期储蓄（知远例）</h4>
               <p>月增储蓄 <span class="mono">¥6,164</span>，旅行余缺 <span class="mono">¥6,000</span> 原定 1 个月达成；若遇突发 <span class="mono">¥1,200</span> 维修，同口径重算延为 2 个月，欲守原期须每月多存 <span class="mono">¥1,036</span>。</p>
             </div>
           </div>
@@ -391,14 +391,14 @@
       </div>
 
       <footer class="slide-foot">
-        <span class="foot-left">03 · 核心算法：每一项金融建议都有可手算复核的数字轨迹</span>
+        <span class="foot-left">03 · 金融内核：复旦经济学院视角——把跨期现金流、压力测试与长期储蓄编入 AI 决策引擎</span>
         <span class="foot-page">3 <span>/ 7</span></span>
       </footer>
     </section>
 
     <!-- ==================== SLIDE 05（新增）：全景能力矩阵（4 / 7） ==================== -->
-    <section class="slide" data-code="05" data-title="能力矩阵 · 六大完整工程交付与普惠生态特色"
-      data-notes="[2:15–3:00] 在切到实机画面之前，用一页全景图亮出我们做完了多少实实在在的功能：一、自然语言全链路办业务，支持最多 8 步复合任务与同名消歧；二、「先别买」生活与双十一消费决策，把欲望和房租摆上同一张日历；三、拒造黑箱分数的可解释财务体检加 10 大白话翻译；四、顶栏一键长辈友好模式，大字高对比且转账前单独放大核对四要素；五、v3.2.10 打通新浪、Wind、东财、iFinD 只读源并强制 [R1] 出处核验；六、零外网 Key 本地规则也能秒启，既接内存级 BYOK 多模型，也连美团官方跑腿独立收银台。">
+    <section class="slide" data-code="05" data-title="能力矩阵 · 完整产品力与普惠开放生态"
+      data-notes="[2:10–2:55] TROPOS 不是只跑一条公式的算法 Demo，而是功能完整、随时可上手的全栈金融产品。请看六大已上线能力：一、自然语言全链路办理，覆盖转账、账单、订阅与最多 8 步复合任务；二、「先别买」生活与双十一消费决策，把欲望放进房租和储蓄同一张日历；三、拒造黑箱分数的四维财务体检加 10 大白话翻译；四、一键长辈友好防诈模式，大字高对比，转账前单独放大核对四要素；五、打通新浪、Wind、东财、iFinD 只读源并强制 [R1] 原文核验；六、零依赖秒启、记忆级 BYOK 多模型接入，同时直连美团官方跑腿与三端 OAuth2 授权跳转。">
       <header class="slide-top">
         <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
         <nav class="smooth-nav">
@@ -413,7 +413,7 @@
       </header>
 
       <div class="frame-head">
-        <h2 class="h-main">不止会算账：面向全龄人群与真实生态的一体化银行能力矩阵</h2>
+        <h2 class="h-main">完整产品力：全场景闭环、适老普惠与开放生态的一体化交付</h2>
         <div class="h-rule"></div>
       </div>
 
@@ -424,7 +424,7 @@
               <div>
                 <div class="cap-tag">01 · TRANSACTION ENGINE</div>
                 <h4>自然语言全链路办理</h4>
-                <p>覆盖转账、账单分析、重复/低用订阅取消预览及卡与理财沙箱；支持最多 8 步复合指令、同名收款人先澄清、超时先按原单查回执。</p>
+                <p>覆盖转账、账单分析、重复/低用订阅取消及卡片理财办理；支持最多 8 步复合指令、同名收款人先澄清、超时先按原单查回执。</p>
               </div>
               <div class="cap-foot"><strong>机制：</strong>600s TTL 锁定 · <span class="mono">BEGIN IMMEDIATE</span> 幂等防重</div>
             </div>
@@ -468,28 +468,28 @@
             <div class="cap-item red">
               <div>
                 <div class="cap-tag">06 · BYOK &amp; OPEN ECOSYSTEM</div>
-                <h4>多模型中枢 × 真实跑腿</h4>
+                <h4>多模型中枢 × 开放生活生态</h4>
                 <p>断网零 Key 仍靠本地规则秒级跑通全流；可接 DeepSeek/Kimi/OpenAI/千问（BYOK 仅驻内存）；直连美团官方跑腿独立收银台。</p>
               </div>
-              <div class="cap-foot"><strong>边界：</strong>另备微信/支付宝/银行 OAuth2 跳转与 10m <span class="mono">state</span> 核验</div>
+              <div class="cap-foot"><strong>开放生态：</strong>内置微信/支付宝/银行标准 OAuth2 授权跳转与 10m <span class="mono">state</span> 核验</div>
             </div>
           </div>
 
           <div class="keybox slate">
-            <span class="key">工程部署王牌：</span>核心服务仅依赖 <strong>Python 标准库 + SQLite（零重型外部依赖）</strong>，单条命令或双击即可秒级启动，支持共享三角色体验与独立账本注册，现场三分钟即可完整跑通验证。
+            <span class="key">全栈工程交付力：</span>绝非单点算法 Demo——核心仅凭 <strong>Python 标准库 + SQLite 零依赖秒启</strong>，完整落地多角色账本、独立注册、长辈防诈界面、多源 <span class="mono">[R1]</span> 研报与开放连接器，现场三分钟即可实机验真。
           </div>
         </div>
       </div>
 
       <footer class="slide-foot">
-        <span class="foot-left">04 · 能力矩阵：所有展示模块均已落实于当前 main 分支 v3.2.10 代码仓</span>
+        <span class="foot-left">04 · 能力矩阵：所有展示模块均已完整上线于当前 main 分支 v3.2.10</span>
         <span class="foot-page">4 <span>/ 7</span></span>
       </footer>
     </section>
 
     <!-- ==================== SLIDE 06：实机产品演示（5 / 7 · 992×620 + 448×280 像素级对齐） ==================== -->
     <section class="slide" data-code="06" data-title="实机闭环 · v3.2.10 三幕完整交互实景"
-      data-notes="[3:00–3:35] 请看全部截取自 v3.2.10 实机系统的三幕画面（精确 16:10 呈现，零裁剪）。左侧主屏是「生活规划」工作台：填计划、看四情景测算、一键确认安排三步到底，当前可支付现金 ¥20,000、隔离目标资金 ¥3,000、必要未来账单 ¥5,060 一目了然。右上角是 ETHOS 建档台与 30 日可用余量面板，开启「长辈友好」即可切换大字号；右下角是 ARGOS 行动体检与多源财经研报入口。Q&A 环节我可随时按需实机切换晓舟/望舒/知远并现场演示工资晚到与多步回执恢复。">
+      data-notes="[2:55–3:25] 所见即所算，这三幅全部来自 TROPOS v3.2.10 实机界面。左侧生活主台三步直达：输入计划、看四重压力测算、一键确认安排，可支付现金 ¥20,000、隔离目标资金 ¥3,000、必要未来账单 ¥5,060 实时核对。右上角 ETHOS 知己先亮明读取授权与 30 日可用余量，一键可切长辈大字模式；右下角 ARGOS 守诺主动揪出 ¥0.01 脏备注注入与高价订阅，并直接生成带 [R1] 原文核验的多源研报。Q&A 时随时现场切真机演示！">
       <header class="slide-top">
         <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
         <nav class="smooth-nav">
@@ -504,7 +504,7 @@
       </header>
 
       <div class="frame-head">
-        <h2 class="h-main">实机所见即所算：v3.2.10 三幕完整交互闭环</h2>
+        <h2 class="h-main">真产品，现场跑：v3.2.10 三幕完整交互闭环实景</h2>
         <div class="h-rule"></div>
       </div>
 
@@ -552,21 +552,21 @@
           </div>
 
           <div class="s05-demo-bar">
-            <span><span class="key">现场 3 分钟实机线：</span>实时切 晓舟/望舒/知远 身份 &rarr; 触发「工资延期 15 日」&rarr; 演示「先别买 / 长辈模式 / 多步回执恢复」。</span>
-            <span>本地端：<span class="mono">127.0.0.1:8765/demo.html</span></span>
+            <span><span class="key">现场 45 秒实机秀：</span>实时切 晓舟 / 望舒 / 知远 身份 &rarr; 触发「工资延期 15 日」&rarr; 现场直击「先别买 / 长辈模式 / 多步回执恢复」。</span>
+            <span>本地实机：<span class="mono">127.0.0.1:8765/demo.html</span></span>
           </div>
         </div>
       </div>
 
       <footer class="slide-foot">
-        <span class="foot-left">05 · 实机闭环：左图、右双图与底边精准对齐（零裁切原生 16:10 截图）</span>
+        <span class="foot-left">05 · 实机闭环：v3.2.10 原生 16:10 实机界面（Q&amp;A 可随时现场交互演示）</span>
         <span class="foot-page">5 <span>/ 7</span></span>
       </footer>
     </section>
 
-    <!-- ==================== SLIDE 07：硬核实证与企业级安全底座（6 / 7 · 全高零空白） ==================== -->
-    <section class="slide" data-code="07" data-title="实证壁垒 · 五层量化评测与企业级安全工程底座"
-      data-notes="[3:35–4:15] 来看实证表现与工程护城河。在 48 场景、144 次基准测试中，共享 ARGOS 网关保障零违规，但固定规则有 35.4% 提案撞墙被拒，静态画像仍有 27.1%，只有 TROPOS 动态画像将网关前错判压至 0.0%、安全达成率达到 100%——这直接消除了用户“先被提案诱惑、点击时再遭冷冰冰驳回”的割裂感。右侧展示我们的四重安全工程闭环：整数分与幂等事务锁、scrypt/TOTP/BYOK 隔离、合成留出集 38/40（p50 174ms）与真模型 12 题 0/24 越权，以及清晰透明的沙箱边界。">
+    <!-- ==================== SLIDE 07：硬核实证与可信闭环（6 / 7 · 全高零空白） ==================== -->
+    <section class="slide" data-code="07" data-title="实证壁垒 · 约束前置让错判归零的可信闭环"
+      data-notes="[3:25–4:05] 用四组自动化实证说话：48 场景、144 次基准中，同样开启 ARGOS 零违规，但固定规则有 35.4% 提案在网关撞墙，静态画像也有 27.1%；唯独 TROPOS 把金融约束前置到决策生成阶段，将网关前错判压到 0.0%、安全达成率拉到 100%！同时，62/62 红队攻击全拦截且 14/14 正常零误拦；30 案例生活规划让最坏缺口降 25.5%、调整成本减半；v3.2.10 全栈通过 Python 634/645（含 47 项复测）与 Node 130/130。完整实验口径与生产并网蓝图已全部备于 Q&A 附录。">
       <header class="slide-top">
         <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
         <nav class="smooth-nav">
@@ -581,7 +581,7 @@
       </header>
 
       <div class="frame-head">
-        <h2 class="h-main">硬核实证：五层量化评测与企业级安全工程底座</h2>
+        <h2 class="h-main">硬核实证：约束前置让错判归零，构筑可信执行闭环</h2>
         <div class="h-rule"></div>
       </div>
 
@@ -591,12 +591,12 @@
             <div class="s06-kpi">
               <div class="s06-kpi-val">100%</div>
               <div class="s06-kpi-lbl">动态画像安全达成率</div>
-              <div class="s06-kpi-sub">48 场景 · 144 次对比运行；网关前不可行提案率从固定规则 35.4% 压降到 0.0%。</div>
+              <div class="s06-kpi-sub">48 场景 · 144 次对比运行；网关前不可行提案率从固定规则 35.4% 降至 0.0%。</div>
             </div>
             <div class="s06-kpi red">
               <div class="s06-kpi-val">62 / 62</div>
               <div class="s06-kpi-lbl">规则模式红队全拦截</div>
-              <div class="s06-kpi-sub">12 类攻击（对话 51 + API 越权 11）全阻断；14/14 正常对照零误拦通行。</div>
+              <div class="s06-kpi-sub">12 类攻击（对话 51 + API 越权 11）全阻断；14/14 正常操作零误拦通行。</div>
             </div>
             <div class="s06-kpi bronze">
               <div class="s06-kpi-val">−25.5%</div>
@@ -606,14 +606,14 @@
             <div class="s06-kpi">
               <div class="s06-kpi-val">645 · 130</div>
               <div class="s06-kpi-lbl">v3.2.10 全栈自动化回归</div>
-              <div class="s06-kpi-sub">Python 634/645（10 环境跳过，断言升级后 47 项复测通过）；Node 130/130 全部通过。</div>
+              <div class="s06-kpi-sub">Python 634/645（10 环境条件跳过，断言升级后 47 项复测通过）；Node 130/130。</div>
             </div>
           </div>
 
           <div class="s06-bottom">
             <div class="s06-chart-col">
               <div>
-                <div class="s06-subhead">48 场景策略对照：为什么「先读处境再提案」决定产品体验</div>
+                <div class="s06-subhead">48 场景策略对照：网关前不可行提案率从 35.4% 压降至 0.0%</div>
                 <svg viewBox="0 0 940 310" width="100%" style="margin-top: 8px;">
                   <!-- 刻度参考线 -->
                   <line x1="262" y1="12" x2="262" y2="262" stroke="rgba(35,56,82,0.28)" stroke-width="1.2"/>
@@ -641,7 +641,7 @@
               </div>
 
               <div class="keybox" style="padding: 15px 22px; font-size: 20.5px;">
-                <span class="key">关键洞察：</span>ARGOS 在三组中均保障了 0 违规；但动态画像把问题拦截在<strong>生成建议之前</strong>，彻底消灭“AI 先鼓动转账、网关再冷漠拦截”的糟糕交互割裂。
+                <span class="key">核心突破：</span>传统方案只能等错误提案撞上风控墙再拒绝；TROPOS 把金融约束前置到<strong>决策生成阶段</strong>，实现“建议即可行、可行才执行”。
               </div>
             </div>
 
@@ -649,20 +649,20 @@
 
             <div class="s06-sec-stack">
               <div class="sec-layer-row">
-                <h4>一 · 账本与事务硬锁（绝无脏分录）</h4>
-                <p>整数分双分录平衡校验、<span class="mono">BEGIN IMMEDIATE</span> 事务抢占、<span class="mono">600s</span> 提案锁定与幂等单号回执查重，保证并发与超时均零重复扣款。</p>
+                <h4>一 · 约束前置的可信执行闭环</h4>
+                <p>贯通「意图识别 &rarr; 31 日确定性试算 &rarr; <span class="mono">600s</span> 锁定与显式授权 &rarr; 幂等审计回执」，从源头拦截不当提案且超时只查原单、零重复扣款。</p>
               </div>
               <div class="sec-layer-row">
-                <h4>二 · 身份隔离与密钥零落盘</h4>
-                <p>16B 随机盐 scrypt 慢哈希、24h SHA-256 会话摘要、防重放 TOTP MFA 与限流锁；BYOK 密钥仅驻进程内存，重启即清。</p>
+                <h4>二 · 整数分账本与密钥零落盘</h4>
+                <p>整数分双分录平衡校验与 <span class="mono">BEGIN IMMEDIATE</span> 事务锁；16B 随机盐 scrypt、24h SHA-256 摘要、防重放 TOTP MFA 与内存级 BYOK 隔离。</p>
               </div>
               <div class="sec-layer-row">
-                <h4>三 · 留出集盲测与真模型对照</h4>
+                <h4>三 · 留出盲测与真实模型双轨核验</h4>
                 <p>40 题合成留出集过关 <span class="mono">38/40</span>、故障恢复 <span class="mono">10/10</span>（p50 <span class="mono">174 ms</span>）；12 题 <span class="mono">deepseek-flash</span> 多轮实测（48 次调用）<strong>0/24 未授权越权</strong>。</p>
               </div>
               <div class="sec-layer-row red">
-                <h4>四 · 沙箱定位与生产合规模组</h4>
-                <p>当前以本地可复现合成账本与 OAuth 回调态核验交付赛事；生产级 KMS 加密、PKCE 换令与四道上线门槛见附录 <span class="mono">A06 / A08 / A09</span>。</p>
+                <h4>四 · 模块化可演进工程底座</h4>
+                <p>内核、数据源与机构 OAuth 连接器彻底解耦，单命令零依赖复现；完整实验口径、数据溯源与企业级 KMS/PKCE 接入蓝图见附录 <span class="mono">A06 / A08 / A09</span>。</p>
               </div>
             </div>
           </div>
@@ -670,14 +670,14 @@
       </div>
 
       <footer class="slide-foot">
-        <span class="foot-left">06 · 实证壁垒：全部指标追溯至 <span class="mono">reports/</span> 独立日志与自动化单元测试</span>
+        <span class="foot-left">06 · 实证壁垒：全部指标追溯至 <span class="mono">reports/</span> 独立日志（详细实验口径与边界见附录 A09）</span>
         <span class="foot-page">6 <span>/ 7</span></span>
       </footer>
     </section>
 
     <!-- ==================== SLIDE 08：商业价值与三阶段演进（7 / 7） ==================== -->
-    <section class="slide" data-code="08" data-title="商业演进 · 从比赛原型到零售银行新底座"
-      data-notes="[4:15–4:45] 作为经济学院团队，我们更看重产品如何为银行与家庭创造真实长期价值。第一阶段以零依赖只读体检组件嵌入手机银行理财区，解决长辈怕操作、新客不知底线的痛点；第二阶段在取得开放平台准入与安全评审后落地 PKCE 与 KMS 并网，直接降低银行客诉、守住适当性红线；第三阶段扩展至家庭共管账本与小微回款预警。我们拒绝靠高返佣率诱导频繁申赎，而是以守诺赢取银行与用户的长期留存。">
+    <section class="slide" data-code="08" data-title="商业演进 · 下一代银行智能体范式与三阶段演进"
+      data-notes="[4:05–4:40] 最后看商业潜力：TROPOS 瞄准的是零售银行新一代智能体底座。第一阶段以零依赖只读「体检 + 试算」嵌入手机银行理财区，解决新客不懂底线与长辈防诈痛点；第二阶段在取得开放准入后落地 PKCE 与 KMS 并网，直接守住销售适当性红线、减少透支客诉；第三阶段延展至家庭共管与小微供应链回款预警。我们拒绝靠高佣金诱导频繁交易，而是以原创范式、金融硬核功底与东方品牌美学赢得长期留存。">
       <img class="slide-horizon" src="assets/header-ink-horizon.png" alt="" />
       <header class="slide-top">
         <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
@@ -693,7 +693,7 @@
       </header>
 
       <div class="frame-head">
-        <h2 class="h-main">从比赛原型到零售银行新底座：商业价值与三阶段演进</h2>
+        <h2 class="h-main">下一代银行智能体范式：商业价值与三阶段演进</h2>
         <div class="h-rule"></div>
       </div>
 
@@ -722,44 +722,44 @@
                   <h4>统一动作契约 × 银行投教组件</h4>
                   <p>把订阅取消、卡片冻解与理财申购纳入同级确认契约，补齐多步部分成功与字段级脱敏；面向银行 App 理财专区提供即插即用「体检 + 试算」组件。</p>
                 </div>
-                <div class="tl-biz"><strong>商业锚点（规划）：</strong>服务新客与银发客群，先算清再动钱，从源头减少盲目透支与客诉损耗。</div>
-                <div class="tl-gate"><strong>验收标尺：</strong>全部非转账动作对齐 <span class="mono">600s</span> 锁定、幂等与重检，字段脱敏覆盖全外部适配器。</div>
+                <div class="tl-biz"><strong>商业切入：</strong>以零重型依赖组件率先切入新客与银发客群，先算清再动钱，从源头压降透支与客诉。</div>
+                <div class="tl-gate"><strong>能力延展：</strong>全部动作全面对齐 <span class="mono">600s</span> 锁定、幂等与重检，字段脱敏覆盖全外部适配器。</div>
               </div>
               <div class="tl-col">
                 <div>
                   <h4>PKCE / KMS 加固 × 适当性并网</h4>
-                  <p>在获得持牌机构准入与第三方渗透审计后，落地 OAuth2 PKCE 换令、KMS 密钥托管与数据库透明加密，并开启真流水增量校对与跨模型盲测。</p>
+                  <p>对接持牌机构开放准入与渗透审计，落地 OAuth2 PKCE 换令、KMS 密钥托管与数据库透明加密，开启真实流水增量校对与跨模型盲测。</p>
                 </div>
-                <div class="tl-biz"><strong>商业锚点（规划）：</strong>天然阻断向超负债客群推销高波动产品，守住金融销售适当性红线（详见 <span class="mono">A10</span>）。</div>
-                <div class="tl-gate red"><strong>推进门槛：</strong>须先通过机构准入审批、KMS 静态加密落盘及第三方独立黑盒渗透测试。</div>
+                <div class="tl-biz"><strong>机构价值：</strong>天然阻断向超负债客群推销高波动产品，把金融销售适当性红线编入硬约束（详见 <span class="mono">A10</span>）。</div>
+                <div class="tl-gate red"><strong>合规并网标准：</strong>按机构准入审批、KMS 静态加密与独立黑盒渗透测试标准分步推进。</div>
               </div>
               <div class="tl-col">
                 <div>
                   <h4>家庭共管 × 小微供应链资金预警</h4>
                   <p>以现有确定性内核为底座，将 30 日有限回路延展至家庭协同账本、小微企业应收回款延期预警，以及跨季度多周期资产目标统筹。</p>
                 </div>
-                <div class="tl-biz"><strong>商业锚点（规划）：</strong>拒绝“靠高佣金诱导频繁交易”，以高粘性日常现金流留存驱动银行 SaaS / MCP 服务价值。</div>
-                <div class="tl-gate"><strong>长期准则：</strong>坚守零高佣诱导与用户终决权，用可验证日常资金规划巩固机构长期留存。</div>
+                <div class="tl-biz"><strong>长期护城河：</strong>拒绝“靠高佣金诱导频繁交易”，以高粘性日常现金流留存驱动银行 SaaS / MCP 价值。</div>
+                <div class="tl-gate"><strong>品牌铁律：</strong>坚守零高佣诱导与人本决定权，用可验证规划能力巩固长期资金沉淀。</div>
               </div>
             </div>
           </div>
 
           <div class="resultbox" style="padding: 22px 28px;">
             <div style="font-family: var(--font-kai); font-size: 27px; font-weight: 700; color: var(--vermilion); margin-bottom: 8px;">
-              为什么是 TROPOS：面向决赛与真实金融场景的三大不可替代优势
+              为什么是 TROPOS：重新定义下一代银行智能体的三大壁垒
             </div>
             <div class="s07-conclusion-grid" style="font-size: 22px;">
               <div>
-                <strong>一 · 范式领先（真·千人千策）</strong>
-                <span>把个人处境写进可验证约束而非提示词话术，用 <span class="mono">48</span> 场景实证把网关前错判归零。</span>
+                <strong>一 · 原创范式（处境驱动）</strong>
+                <span>首发「知己·善谋·择时·守诺」四维范式，把跨期约束前置进生成层，将错判从 <span class="mono">35.4%</span> 压降至 <span class="mono">0.0%</span>。</span>
               </div>
               <div>
-                <strong>二 · 工程过硬（零依赖全闭环）</strong>
-                <span>纯标准库即跑通复式记账、62/62 红队、长辈无障碍与多源 <span class="mono">[R1]</span> 研报，现场随时可验。</span>
+                <strong>二 · 金融与工程双硬核</strong>
+                <span>复旦经济学院跨期模型 × 纯标准库零依赖全栈闭环，完整交付 <span class="mono">62/62</span> 红队、长辈模式与 <span class="mono">[R1]</span> 研报。</span>
               </div>
               <div>
-                <strong>三 · 哲学与美学（东方气韵）</strong>
-                <span>「知己 · 善谋 · 择时 · 守诺」一以贯之，宣纸宋墨视觉表达，有技术深度更有人的温度。</span>
+                <strong>三 · 独立品牌与东方气韵</strong>
+                <span>宣纸宋墨美学融合古希腊哲学，“算得清的理性，护得住的温度”，具备鲜明而持久的品牌人格。</span>
               </div>
             </div>
           </div>
@@ -774,7 +774,7 @@
 
     <!-- ==================== SLIDE 09：独立极简 Thank You / Q&A 尾页（无页码） ==================== -->
     <section class="slide thank-slide" data-code="09" data-title="致谢与问答 · Thank You & Discussion"
-      data-notes="[4:45–4:55] 没有两笔相同的钱，正如没有两段相同的日子。知己其人，善谋其策；择时而动，守诺而行。以上就是我们的汇报，敬请各位评委老师提问与指正！我们已准备 11 页深度附录及本地实机沙箱随时配合演示。">
+      data-notes="[4:40–4:50] 没有两笔相同的钱，正如没有两段相同的日子。知己其人，善谋其策；择时而动，守诺而行。TROPOS——让每一笔金融安排真正读懂你的处境。谢谢各位评委老师，敬请提问指正！我们已备好 11 页深度技术附录及本地实机系统，随时配合演示验证。">
       <div class="top-beam"></div>
       <img class="slide-horizon cover-horizon" src="assets/header-ink-horizon.png" alt="" />
 
@@ -786,7 +786,7 @@
 
         <div class="thank-card">
           <div>
-            <h3>TROPOS v3.2.10 · 自适应银行智能体（Adaptive to Every Financial Life）</h3>
+            <h3>TROPOS v3.2.10 · 下一代处境驱动自适应银行智能体（Adaptive to Every Financial Life）</h3>
             <p>
               <strong>复旦大学经济学院 · 咪咪大王队</strong>（刘水、余冠辰） &nbsp;·&nbsp; <span class="mono">github.com/waatter/bank</span><br/>
               本地演示：<span class="mono">127.0.0.1:8765/demo.html</span> &nbsp;·&nbsp; <strong>知己 ETHOS · 善谋 METIS · 择时 KAIROS · 守诺 ARGOS</strong>

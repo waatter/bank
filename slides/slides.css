@@ -12,13 +12,13 @@
 /* 本地常驻传统中文字体 & 等宽字体声明（跨机优雅回退 Noto Serif SC） */
 @font-face {
   font-family: 'FZKaiLocal';
-  src: local("FZKai-Z03"), local("方正楷体_GBK"), local("FZKai-Z03S"), local("Kaiti SC");
+  src: local("FZKTK--GBK1-0"), local("FZKai-Z03"), local("方正楷体_GBK"), local("FZKTJW--GB1-0"), local("Kaiti SC");
   font-weight: 400 700;
   font-style: normal;
 }
 @font-face {
   font-family: 'FZShuSongLocal';
-  src: local("FZShuSong-Z01"), local("方正书宋_GBK"), local("FZShuSong-Z01S"), local("Songti SC");
+  src: local("FZSSK--GBK1-0"), local("FZShuSong-Z01"), local("方正书宋_GBK"), local("FZSSJW--GB1-0"), local("Songti SC");
   font-weight: 400 700;
   font-style: normal;
 }
@@ -30,7 +30,7 @@
 }
 @font-face {
   font-family: 'FZBeiWeiLocal';
-  src: local("FZBeiWeiKaiShu-S19S"), local("方正北魏楷书简体"), local("FZKai-Z03");
+  src: local("FZBWKSJW--GB1-0"), local("FZBeiWeiKaiShu-S19S"), local("方正北魏楷书简体"), local("FZKTK--GBK1-0");
   font-weight: 400 700;
   font-style: normal;
 }
