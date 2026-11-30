@@ -1,0 +1,873 @@
+/* TROPOS v3.2.10 — A2 决赛路演海报样式表 V3（去黑底融卷 · 放大字号 · 饱满紧实 · 严密对齐）
+ * 物理尺寸: 420mm × 594mm (A2 纵向)
+ */
+
+@page {
+  size: 420mm 594mm;
+  margin: 0;
+}
+
+:root {
+  /* 全幅宣纸色系（严格零绿色、彻底去黑底） */
+  --paper: #F6F1E6;
+  --paper-warm: #EDE4D1;
+  --paper-card: rgba(255, 252, 245, 0.78);
+  --paper-tint: rgba(235, 226, 206, 0.54);
+
+  /* 墨色与字色 */
+  --ink: #181614;
+  --ink-body: #2C2823;
+  --ink-muted: #5F574D;
+
+  /* 点题三色：朱砂、青铜金、石青黛蓝 */
+  --vermilion: #A83226;
+  --vermilion-soft: rgba(168, 50, 38, 0.08);
+  --bronze: #9D7135;
+  --bronze-light: #B88B4A;
+  --slate: #233852;
+  --slate-soft: rgba(35, 56, 82, 0.09);
+
+  /* 艺术字体栈 */
+  --font-hero: "Noto Serif SC", "Source Han Serif SC", serif;
+  --font-brush: "Ma Shan Zheng", "Kaiti SC", serif;
+  --font-title: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+  --font-body: "Noto Serif SC", "Songti SC", serif;
+  --font-en-caps: "Cinzel", "Didot", serif;
+  --font-en-num: "Cormorant Garamond", "Didot", serif;
+  --font-sans: "Source Han Sans CN", "Hiragino Sans GB", "PingFang SC", sans-serif;
+
+  /* 全局建筑级对齐网格：386mm 版心 = 220mm 左栏 + 10mm 中缝 + 156mm 右栏 */
+  --col-left: 220mm;
+  --col-gap: 10mm;
+  --col-right: 156mm;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+html, body {
+  width: 420mm;
+  height: 594mm;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.poster-canvas {
+  position: relative;
+  width: 420mm;
+  height: 594mm;
+  padding: 14mm 17mm 13mm 17mm;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 253, 248, 0.72) 0%, rgba(246, 241, 230, 0) 60%),
+    linear-gradient(180deg, #F8F4EA 0%, #F6F1E6 56%, #F1EAD9 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 外框极细金线 */
+.frame-hairline {
+  position: absolute;
+  inset: 8.5mm 10.5mm;
+  border: 0.35mm solid rgba(157, 113, 53, 0.45);
+  pointer-events: none;
+  z-index: 5;
+}
+.frame-hairline::before {
+  content: "";
+  position: absolute;
+  inset: 1.3mm;
+  border: 0.16mm solid rgba(24, 22, 20, 0.14);
+}
+
+/* 顶部远山淡墨氛围 */
+.horizon-wash {
+  position: absolute;
+  top: 4mm;
+  right: 11mm;
+  width: 195mm;
+  height: 90mm;
+  object-fit: cover;
+  object-position: right bottom;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 均匀铺满版心高度，彻底消灭板块之间的空洞缝隙 */
+.content-layer {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* ======================== 第一重：报头与卷首（饱满醒目） ======================== */
+.masthead-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 2.2mm;
+  border-bottom: 0.3mm solid rgba(24, 22, 20, 0.24);
+  font-family: var(--font-sans);
+  font-size: 3.1mm;
+  letter-spacing: 0.13em;
+  color: var(--ink-muted);
+}
+.masthead-meta strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.hero-band {
+  display: grid;
+  grid-template-columns: 1fr 60mm;
+  gap: 9mm;
+  align-items: stretch;
+  padding-top: 3.2mm;
+  padding-bottom: 1mm;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  margin-bottom: 3mm;
+}
+.brand-logo {
+  width: 13mm;
+  height: 13mm;
+}
+.brand-word {
+  font-family: var(--font-en-caps);
+  font-size: 7.8mm;
+  letter-spacing: 0.28em;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+.brand-etym {
+  margin-left: 3mm;
+  padding-left: 3.8mm;
+  border-left: 0.35mm solid var(--bronze);
+  font-family: var(--font-en-num);
+  font-style: italic;
+  font-size: 4.3mm;
+  color: var(--ink-muted);
+}
+.brand-etym span {
+  font-family: var(--font-title);
+  font-style: normal;
+  font-size: 3.8mm;
+  color: var(--bronze);
+  margin-left: 1.8mm;
+}
+
+.hero-title-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6mm;
+  margin-bottom: 2.8mm;
+}
+.hero-headline {
+  font-family: var(--font-hero);
+  font-weight: 900;
+  font-size: 25mm;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.seal-stamp {
+  width: 12.5mm;
+  height: 12.5mm;
+  background: var(--vermilion);
+  color: var(--paper);
+  font-family: var(--font-brush);
+  font-size: 5mm;
+  line-height: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  padding: 0.9mm;
+  transform: rotate(-3deg);
+  flex-shrink: 0;
+  margin-bottom: 1.8mm;
+  border-radius: 0.8mm;
+}
+
+.brush-underline {
+  width: 158mm;
+  height: 3.2mm;
+  margin-bottom: 3.8mm;
+  display: block;
+}
+
+.hero-lead-box {
+  max-width: 296mm;
+  padding-left: 4.5mm;
+  border-left: 0.75mm solid var(--vermilion);
+}
+.hero-lead-kicker {
+  font-family: var(--font-sans);
+  font-size: 3.3mm;
+  letter-spacing: 0.14em;
+  color: var(--vermilion);
+  font-weight: 700;
+  margin-bottom: 1.2mm;
+}
+.hero-lead-box p {
+  font-family: var(--font-body);
+  font-size: 4.85mm;
+  line-height: 1.56;
+  color: var(--ink-body);
+}
+.hero-lead-box strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 右侧竖排书法题记 */
+.couplet-panel {
+  border-left: 0.25mm solid rgba(24, 22, 20, 0.18);
+  padding-left: 5mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.couplet-columns {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 4.5mm;
+  padding-top: 0.5mm;
+}
+.couplet-col {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-brush);
+  font-size: 7.4mm;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.couplet-col.accent {
+  color: var(--vermilion);
+}
+.couplet-col .dot {
+  color: var(--bronze);
+  font-size: 4.8mm;
+}
+.couplet-caption {
+  font-family: var(--font-sans);
+  font-size: 2.9mm;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* ======================== 第二重：素宣水墨星枢（彻底去黑底、融于长卷） ======================== */
+.cosmograph-band {
+  position: relative;
+  background:
+    radial-gradient(ellipse 68% 72% at 50% 50%, rgba(255, 253, 247, 0.85) 0%, rgba(235, 226, 206, 0.42) 68%, rgba(235, 226, 206, 0.56) 100%);
+  padding: 5mm 6mm 4.6mm 6mm;
+  border-top: 0.65mm solid var(--bronze);
+  border-bottom: 0.65mm solid var(--bronze);
+  overflow: hidden;
+}
+.cosmograph-band::before {
+  content: "";
+  position: absolute;
+  inset: 1mm 0;
+  border-top: 0.2mm solid rgba(168, 50, 38, 0.32);
+  border-bottom: 0.2mm solid rgba(168, 50, 38, 0.32);
+  pointer-events: none;
+}
+
+.cosmo-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2mm;
+}
+.cosmo-header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+}
+.cosmo-num {
+  font-family: var(--font-en-num);
+  font-size: 4.8mm;
+  font-weight: 700;
+  color: var(--vermilion);
+  letter-spacing: 0.08em;
+}
+.cosmo-title {
+  font-family: var(--font-title);
+  font-size: 5.4mm;
+  color: var(--ink);
+  letter-spacing: 0.1em;
+}
+.cosmo-sub {
+  font-family: var(--font-sans);
+  font-size: 3.05mm;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+}
+
+/* 三列紧凑星枢网格：左四象(134mm) | 中央水墨山水星盘横跨融卷 | 右四象(134mm) */
+.cosmo-grid {
+  position: relative;
+  height: 102mm;
+  display: grid;
+  grid-template-columns: 136mm 1fr 136mm;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  column-gap: 4mm;
+  row-gap: 3.6mm;
+}
+
+/* 横向舒展的水墨山水浑仪：山岚墨气自然延展进左右四象区域 */
+.cosmo-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 148mm;
+  height: 112mm;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+.cosmo-center-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 152mm;
+  height: 118mm;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  opacity: 0.88;
+}
+.cosmo-center-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 102mm;
+  height: 102mm;
+  transform: translate(-50%, -50%);
+}
+
+.cosmo-tethers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.role-item {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.role-item.tl { grid-column: 1; grid-row: 1; text-align: left; }
+.role-item.tr { grid-column: 3; grid-row: 1; text-align: right; }
+.role-item.bl { grid-column: 1; grid-row: 2; text-align: left; }
+.role-item.br { grid-column: 3; grid-row: 2; text-align: right; }
+
+.role-head {
+  display: flex;
+  align-items: baseline;
+  gap: 2.8mm;
+  margin-bottom: 1.4mm;
+}
+.role-item.tr .role-head,
+.role-item.br .role-head {
+  flex-direction: row-reverse;
+}
+.role-cn {
+  font-family: var(--font-brush);
+  font-size: 10.8mm;
+  line-height: 1;
+  color: var(--ink);
+  font-weight: 400;
+}
+.role-item.tr .role-cn { color: var(--slate); }
+.role-item.bl .role-cn { color: var(--vermilion); }
+.role-item.br .role-cn { color: #7C531D; }
+
+.role-en {
+  font-family: var(--font-en-caps);
+  font-size: 4.3mm;
+  letter-spacing: 0.15em;
+  color: var(--bronze);
+  font-weight: 700;
+}
+.role-greek {
+  font-family: var(--font-en-num);
+  font-style: italic;
+  font-size: 3.85mm;
+  color: var(--ink-muted);
+}
+.role-phil {
+  font-family: var(--font-title);
+  font-size: 4.2mm;
+  line-height: 1.4;
+  color: var(--ink);
+  margin-bottom: 1mm;
+}
+.role-eng {
+  font-family: var(--font-sans);
+  font-size: 3.7mm;
+  line-height: 1.46;
+  color: var(--ink-body);
+}
+.role-eng strong {
+  color: var(--slate);
+  font-weight: 700;
+}
+.role-item.bl .role-eng strong {
+  color: var(--vermilion);
+}
+
+.cosmo-invariants {
+  position: relative;
+  z-index: 3;
+  margin-top: 2.4mm;
+  padding-top: 2mm;
+  border-top: 0.25mm solid rgba(24, 22, 20, 0.2);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5.5mm;
+  font-family: var(--font-sans);
+  font-size: 3.45mm;
+  line-height: 1.44;
+  color: var(--ink-body);
+}
+.cosmo-invariants strong {
+  color: var(--slate);
+  margin-right: 1.4mm;
+  font-weight: 700;
+}
+
+/* ======================== 建筑级双栏对齐区块（Band 3 & Band 4 共用绝对中缝） ======================== */
+.aligned-split {
+  display: grid;
+  grid-template-columns: var(--col-left) var(--col-right);
+  column-gap: var(--col-gap);
+  align-items: stretch;
+  padding-bottom: 4.2mm;
+  border-bottom: 0.32mm solid rgba(157, 113, 53, 0.45);
+}
+
+.col-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+/* 章节眉题（左右顶边严密对齐） */
+.sec-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 2.6mm;
+  height: 5.8mm;
+  margin-bottom: 1.8mm;
+}
+.sec-num {
+  font-family: var(--font-en-num);
+  font-size: 4.5mm;
+  font-weight: 700;
+  color: var(--vermilion);
+}
+.sec-label {
+  font-family: var(--font-sans);
+  font-size: 3.25mm;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: var(--slate);
+  white-space: nowrap;
+}
+.sec-rule {
+  flex: 1;
+  height: 0.24mm;
+  background: linear-gradient(90deg, rgba(157, 113, 53, 0.6) 0%, rgba(157, 113, 53, 0.08) 100%);
+}
+
+.sec-h3 {
+  font-family: var(--font-title);
+  font-size: 5.95mm;
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+  line-height: 1.24;
+  margin-bottom: 1.4mm;
+}
+.sec-lead {
+  font-family: var(--font-body);
+  font-size: 3.75mm;
+  line-height: 1.46;
+  color: var(--ink-muted);
+  margin-bottom: 2mm;
+}
+
+/* -------- Band 3 左栏：折线图与公式 -------- */
+.cash-chart-wrap {
+  background: var(--paper-card);
+  border: 0.25mm solid rgba(157, 113, 53, 0.38);
+  padding: 2.2mm 3mm 1.8mm 3mm;
+}
+.cash-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.formula-strip {
+  margin-top: 2.2mm;
+  padding: 1.9mm 3mm;
+  background: var(--paper-warm);
+  border-left: 0.65mm solid var(--slate);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 3.5mm;
+  color: var(--ink-body);
+}
+.formula-math {
+  font-family: var(--font-en-num);
+  font-size: 4.35mm;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+.formula-math sub {
+  font-size: 0.68em;
+  vertical-align: -0.22em;
+  font-weight: 600;
+}
+.longterm-note {
+  margin-top: 1.8mm;
+  font-size: 3.75mm;
+  line-height: 1.48;
+  color: var(--ink-body);
+}
+.longterm-note strong {
+  color: var(--vermilion);
+}
+
+/* -------- Band 3 右栏：应用场景与三人物（字号放大、饱满无空洞） -------- */
+.scenario-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+  margin-top: 0.8mm;
+}
+.scenario-item {
+  padding-left: 3.4mm;
+  border-left: 0.55mm solid var(--bronze);
+}
+.scenario-item.s-slate { border-left-color: var(--slate); }
+.scenario-item.s-vermilion { border-left-color: var(--vermilion); }
+
+.scenario-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8mm;
+}
+.scenario-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 4.65mm;
+  color: var(--ink);
+}
+.scenario-badge {
+  font-family: var(--font-sans);
+  font-size: 2.95mm;
+  color: var(--slate);
+  background: var(--slate-soft);
+  padding: 0.45mm 1.6mm;
+  border-radius: 0.5mm;
+  font-weight: 600;
+}
+.scenario-item p {
+  font-size: 3.95mm;
+  line-height: 1.48;
+  color: var(--ink-body);
+}
+
+.persona-box {
+  padding-top: 2.4mm;
+  border-top: 0.25mm solid rgba(24, 22, 20, 0.18);
+}
+.persona-kicker {
+  font-family: var(--font-sans);
+  font-size: 3.25mm;
+  color: var(--ink-muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 2mm;
+  font-weight: 600;
+}
+.persona-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5mm;
+  align-items: stretch;
+}
+.persona-chip {
+  background: var(--paper-card);
+  border-top: 0.65mm solid var(--bronze);
+  padding: 2.2mm 2.2mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.persona-chip.p-b { border-top-color: var(--vermilion); }
+.persona-chip.p-c { border-top-color: var(--slate); }
+.persona-name {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 4.25mm;
+  color: var(--ink);
+  margin-bottom: 0.8mm;
+}
+.persona-mode {
+  font-family: var(--font-en-num);
+  font-style: italic;
+  font-size: 3.6mm;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.persona-desc {
+  font-family: var(--font-sans);
+  font-size: 3.55mm;
+  line-height: 1.44;
+  color: var(--ink-body);
+}
+
+/* ======================== Band 4：雕塑大数字 + 双实验图表 + 数据边界 ======================== */
+.hero-metrics-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4mm;
+  margin-bottom: 2.8mm;
+}
+.trio-item {
+  background: var(--paper-card);
+  border-top: 0.65mm solid var(--slate);
+  border-right: 0.2mm solid rgba(157, 113, 53, 0.28);
+  border-bottom: 0.2mm solid rgba(157, 113, 53, 0.28);
+  border-left: 0.2mm solid rgba(157, 113, 53, 0.28);
+  padding: 2.6mm 3.2mm;
+}
+.trio-item.red { border-top-color: var(--vermilion); }
+.trio-item.bronze { border-top-color: var(--bronze); }
+
+.trio-num {
+  font-family: var(--font-en-num);
+  font-size: 13.8mm;
+  font-weight: 700;
+  line-height: 0.92;
+  color: var(--slate);
+  margin-bottom: 1.3mm;
+}
+.trio-item.red .trio-num { color: var(--vermilion); }
+.trio-item.bronze .trio-num { color: #8B5E22; }
+.trio-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 4.05mm;
+  color: var(--ink);
+  margin-bottom: 0.6mm;
+}
+.trio-sub {
+  font-family: var(--font-sans);
+  font-size: 3.4mm;
+  line-height: 1.44;
+  color: var(--ink-muted);
+}
+
+.charts-dual {
+  display: grid;
+  grid-template-columns: 1.03fr 0.97fr;
+  gap: 4.5mm;
+}
+.chart-box {
+  background: var(--paper-card);
+  border: 0.25mm solid rgba(157, 113, 53, 0.36);
+  padding: 2.8mm 3.2mm;
+}
+.chart-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 4.05mm;
+  color: var(--ink);
+  margin-bottom: 0.5mm;
+}
+.chart-subtitle {
+  font-family: var(--font-sans);
+  font-size: 3.1mm;
+  color: var(--ink-muted);
+  margin-bottom: 1.6mm;
+}
+
+.suite-footnote {
+  margin-top: 2.6mm;
+  padding: 2.4mm 3.2mm;
+  background: var(--paper-warm);
+  border-left: 0.65mm solid var(--bronze);
+  font-family: var(--font-sans);
+  font-size: 3.55mm;
+  line-height: 1.48;
+  color: var(--ink-body);
+}
+.suite-footnote strong {
+  color: var(--ink);
+}
+
+/* Band 4 右栏：数据来源与边界（饱满等高撑满） */
+.provenance-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.2mm;
+}
+.prov-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2mm 2.8mm;
+  background: var(--paper-card);
+  border-left: 0.65mm solid var(--slate);
+}
+.prov-item.future-boundary {
+  background: var(--vermilion-soft);
+  border-left-color: var(--vermilion);
+}
+.prov-head {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin-bottom: 0.8mm;
+}
+.status-pill {
+  font-family: var(--font-sans);
+  font-size: 2.85mm;
+  letter-spacing: 0.05em;
+  padding: 0.35mm 1.5mm;
+  border-radius: 0.5mm;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-pill.live {
+  background: var(--slate);
+  color: var(--paper);
+}
+.status-pill.pending {
+  border: 0.32mm solid var(--vermilion);
+  color: var(--vermilion);
+}
+.prov-name {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 4.35mm;
+  color: var(--ink);
+}
+.prov-item p {
+  font-size: 3.85mm;
+  line-height: 1.46;
+  color: var(--ink-body);
+}
+
+/* ======================== Band 5：未来改进与卷尾落款 ======================== */
+.future-band {
+  display: flex;
+  flex-direction: column;
+  gap: 3.2mm;
+}
+.future-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5.5mm;
+}
+.future-col {
+  padding-top: 2mm;
+  border-top: 0.5mm solid var(--bronze);
+}
+.future-num {
+  font-family: var(--font-en-caps);
+  font-size: 3.05mm;
+  color: #85591F;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.8mm;
+}
+.future-col h4 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 4.25mm;
+  color: var(--ink);
+  margin-bottom: 0.8mm;
+}
+.future-col p {
+  font-size: 3.6mm;
+  line-height: 1.48;
+  color: var(--ink-body);
+}
+
+.colophon {
+  margin-top: 1.5mm;
+  padding-top: 2.6mm;
+  border-top: 0.35mm solid rgba(24, 22, 20, 0.28);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.colophon-quote {
+  font-family: var(--font-brush);
+  font-size: 6.8mm;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+.colophon-meta {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  font-family: var(--font-sans);
+  font-size: 3.1mm;
+  color: var(--ink-muted);
+  letter-spacing: 0.05em;
+}
+.seal-stamp-sm {
+  width: 8mm;
+  height: 8mm;
+  background: var(--vermilion);
+  color: var(--paper);
+  font-family: var(--font-brush);
+  font-size: 5.2mm;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6mm;
+  transform: rotate(-2deg);
+}

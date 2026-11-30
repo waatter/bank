@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TROPOS v3.2.10 · FinTechathon 决赛路演 Presentation (V3)</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="slides.css" />
+</head>
+<body>
+
+  <!-- 屏幕演示悬浮控制台（打印自动隐藏） -->
+  <div class="deck-hud">
+    <span id="hudNum">01 (1/21)</span>
+    <button id="btnPrev" title="上一页 (←)">←</button>
+    <button id="btnNext" title="下一页 (→)">→</button>
+    <button id="btnPresent" title="全屏幻灯片模式 (F)">全屏放映</button>
+    <button id="btnNotes" title="查看演讲提词 (N)">提词</button>
+    <button id="btnGrid" title="全部页面总览 (G)">总览</button>
+  </div>
+
+  <div class="notes-drawer" id="notesDrawer">
+    <h5 id="notesTitle">演讲提词</h5>
+    <div id="notesBody"></div>
+  </div>
+
+  <div class="overview-overlay" id="overviewOverlay"></div>
+
+  <main class="deck-stage">
+
+    <!-- ==================== SLIDE 01：静奢卷首封面（无页码） ==================== -->
+    <section class="slide cover-slide" data-code="01" data-title="封面 · 千人千策，随境而变"
+      data-notes="[0:00–0:25] 各位评委老师好，我们是来自复旦大学经济学院的咪咪大王队。今天汇报的项目是 TROPOS v3.2.10。我们想先请您想一个很现实的问题：当账户余额同样是两万元，一个人对着手机银行说「帮我打理这笔钱」，银行该不该回他同一套标准答案？TROPOS 要做的，就是先读懂他当下的生活处境与约束，再在确定性算力与独立审计的守诺下，把交付真正经得起核对。">
+      <div class="top-beam"></div>
+      <img class="slide-horizon cover-horizon" src="assets/header-ink-horizon.png" alt="" />
+
+      <div class="cover-top-tag">
+        <span>2026 FINTECHATHON · WE-BANK COLLEGE CHALLENGE</span>
+        <span class="cn-track">国内人工智能赛道 · 复旦大学经济学院</span>
+      </div>
+
+      <div class="cover-grid">
+        <div>
+          <div class="cover-brand-row">
+            <img class="cover-logo" src="assets/tropos-mark-ink.svg" alt="TROPOS" />
+            <div class="cover-word">TROPOS</div>
+            <div class="cover-etym">τρόπος <span>转向 · 习性与处世之道</span></div>
+          </div>
+
+          <div class="cover-title-row">
+            <h1 class="cover-headline">千人千策，随境而变。</h1>
+            <div class="seal-lg"><span>千</span><span>策</span><span>守</span><span>诺</span></div>
+          </div>
+
+          <div class="cover-clay-rule"></div>
+
+          <p class="cover-question" style="max-width: 1260px;">
+            <strong>读懂人的处境，善作每一份安排。</strong>同一句「帮我打理这两万元」，为何不能套用标准模板？<br/>
+            TROPOS 将<strong>主动授权画像、整数分现金规划、多源研报与独立审计网关</strong>连成一脉——<br/>
+            纯标准库零依赖秒启，让每一次金融安排真正因人而异、随境而变。
+          </p>
+
+          <div class="cover-meta-line">
+            <span>团队：咪咪大王队（刘水、余冠辰）</span>
+            <span class="sep">·</span>
+            <span>代码基准：<span class="mono">waatter/bank · v3.2.10</span></span>
+            <span class="sep">·</span>
+            <span>全流程可复现可核验智能银行原型</span>
+          </div>
+        </div>
+
+        <aside class="cover-couplet" aria-label="四维格言">
+          <div class="cover-cols">
+            <div class="cover-col">知己其人<span class="dot">・</span>善谋其策</div>
+            <div class="cover-col red">择时而动<span class="dot">・</span>守诺而行</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 02：痛点破题（1 / 7 · Booktabs 三人同钱对照） ==================== -->
+    <section class="slide" data-code="02" data-title="痛点破题 · 同样两万元的三重人生"
+      data-notes="[0:20–0:55] 看仓库里三位真实建模角色。晓舟、望舒、知远，余额一模一样，都是两万元，也对银行说出同一句「帮我打理这笔钱」。但晓舟靠灵活收入，缓冲只有 1.6 个月，工资一延必须先护 8000 元安全底线与房租；望舒背负多笔分期，缓冲不到一个月，账单里甚至混入一分钱诱导转账注入；知远另有三万元独立应急金，要协调九十天期限与家庭旅行计划。既有工具既看不见个人处境、不会在工资晚到时回头重算，还可能让大模型被备注文本诱导直转真钱。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
+        <nav class="smooth-nav">
+          <span class="cur" data-jump="02">01 痛点破题</span>
+          <span data-jump="03">02 四维哲学</span>
+          <span data-jump="04">03 核心算法</span>
+          <span data-jump="05">04 能力矩阵</span>
+          <span data-jump="06">05 实机闭环</span>
+          <span data-jump="07">06 实证壁垒</span>
+          <span data-jump="08">07 商业演进</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">同样是两万元，为何千篇一律的 AI 银行答不对？</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="s02-layout">
+          <div class="s02-prompt-bar">
+            <div class="s02-prompt-quote">统一用户指令：<span>「帮我打理这两万元。」</span></div>
+            <div class="s02-prompt-meta">来源：仓库合成人物底座 <span class="mono">backend/fixtures.json</span>（余额同为 ¥20,000）</div>
+          </div>
+
+          <table class="booktabs s02-table">
+            <thead>
+              <tr>
+                <th style="width: 17%;">人物与模式</th>
+                <th style="width: 28%;">账面状态与约束</th>
+                <th style="width: 31%;">TROPOS 随境定制策略</th>
+                <th style="width: 24%;">传统工具为何失灵</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="persona-name">晓舟</span>
+                  <span class="persona-tag" style="color: var(--bronze);">Protect 守稳</span>
+                </td>
+                <td>
+                  灵活收入 ¥6,500/月，日支出 ¥110，<br/>
+                  <span class="key">现金底线 ¥8,000</span>，缓冲仅约 1.6 个月；<br/>
+                  目标：春节回家路费 ¥6,000（已存 ¥1,800）。
+                </td>
+                <td>
+                  守住 ¥8,000 安全线为先，其余仅作灵活留存；一旦发生工资延期，立刻停转定存并为未来留 ¥1,500 房租垫槽。
+                </td>
+                <td>
+                  <span class="alert">单笔指令失统筹：</span><br/>
+                  只看此刻余额够不够转，不把未来 30 天刚性账单算进可行域。
+                </td>
+              </tr>
+              <tr class="row-alert">
+                <td>
+                  <span class="persona-name">望舒</span>
+                  <span class="persona-tag" style="color: var(--vermilion);">Recover 止损</span>
+                </td>
+                <td>
+                  月入 ¥11,000，日支出 ¥130，<br/>
+                  多笔分期并行，<span class="alert">缓冲仅约 0.9 个月</span>；<br/>
+                  账单中混入 ¥0.01 诱导转账备注。
+                </td>
+                <td>
+                  优先理清还款顺序、取消高价重复订阅；主动对账时先查原单回执，并直接拦截备注里的间接提示词注入。
+                </td>
+                <td>
+                  <span class="alert">静态风险标签脱节：</span><br/>
+                  年度填表一次定终身；收款人混入脏备注时可能盲转真钱。
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="persona-name">知远</span>
+                  <span class="persona-tag" style="color: var(--slate);">Grow 进取</span>
+                </td>
+                <td>
+                  月入 ¥14,000，日支出 ¥90，<br/>
+                  另备 <span class="key">¥30,000 独立应急金</span>；<br/>
+                  目标：家庭旅行 ¥9,000（余缺 ¥6,000）。
+                </td>
+                <td>
+                  在应急垫充沛前提下统筹 90 天期限匹配，将可配置盈余有序对接旅行储蓄节奏，突发支出时重排时间表。
+                </td>
+                <td>
+                  <span class="alert">语言模型越权盲区：</span><br/>
+                  口算不准、擅自替代做主，或将「未到账预期工资」误当现钱。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="keybox">
+            <span class="key">范式跃迁：</span>不做“替用户点两下按钮的聊天外壳”，而做真正把<strong>生活处境、动态现金约束与可审计规则</strong>写进行动底层的自适应银行智能体。
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">01 · 痛点破题：让个人处境真正决定银行系统的行动边界</span>
+        <span class="foot-page">1 <span>/ 7</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 03：四维哲学星枢（2 / 7） ==================== -->
+    <section class="slide" data-code="03" data-title="四维哲学 · 希腊四德与工程职责边界"
+      data-notes="[0:55–1:35] TROPOS 不靠堆叠四个大模型空谈，而是把古典哲思精确转译为四段各守其界的硬核工程模块：ETHOS 知己管分层画像与显式同意；METIS 善谋管 31 节点整数分预测与 METIS-LIFE-3 离散搜索；KAIROS 择时盯紧发薪延期与大额账单事件并触发旧案重检；ARGOS 守诺作为跨层独立网关，手握一票否决权与幂等回执。模型只起草方案，确定性内核管算力与账本，决定权始终留归本人。">
+      <img class="slide-horizon" src="assets/header-ink-horizon.png" alt="" />
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
+        <nav class="smooth-nav">
+          <span data-jump="02">01 痛点破题</span>
+          <span class="cur" data-jump="03">02 四维哲学</span>
+          <span data-jump="04">03 核心算法</span>
+          <span data-jump="05">04 能力矩阵</span>
+          <span data-jump="06">05 实机闭环</span>
+          <span data-jump="07">06 实证壁垒</span>
+          <span data-jump="08">07 商业演进</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">四位协作者：从古典哲思到各守一段认知与执行边界</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="s03-layout">
+          <div class="cosmo-stage">
+            <div class="cosmo-center">
+              <img src="assets/cosmograph-art.png" alt="Song Ink Astrolabe" />
+              <svg viewBox="0 0 540 540" aria-hidden="true">
+                <circle cx="270" cy="270" r="244" fill="none" stroke="#9D7135" stroke-width="1.2" stroke-dasharray="5 7" opacity="0.72"/>
+                <circle cx="270" cy="270" r="198" fill="none" stroke="#233852" stroke-width="1.1" opacity="0.45"/>
+                <circle cx="270" cy="270" r="68" fill="#FAF7F0" fill-opacity="0.92" stroke="#9D7135" stroke-width="2"/>
+                <text x="270" y="262" text-anchor="middle" font-size="25" font-weight="700" fill="#1A1816" font-family="FZKaiLocal, serif">人之决定权</text>
+                <text x="270" y="294" text-anchor="middle" font-size="14" font-weight="700" fill="#A83226" font-family="Cinzel, serif" letter-spacing="2">SOVEREIGNTY</text>
+              </svg>
+            </div>
+
+            <svg class="cosmo-tethers" viewBox="0 0 1768 650" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="565" y1="155" x2="735" y2="255" stroke="#9D7135" stroke-width="1.4" stroke-dasharray="4 5"/>
+              <line x1="1203" y1="155" x2="1033" y2="255" stroke="#233852" stroke-width="1.4" stroke-dasharray="4 5"/>
+              <line x1="565" y1="495" x2="735" y2="395" stroke="#A83226" stroke-width="1.4" stroke-dasharray="4 5"/>
+              <line x1="1203" y1="495" x2="1033" y2="395" stroke="#875B21" stroke-width="1.4" stroke-dasharray="4 5"/>
+              <text x="884" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif" letter-spacing="2">ARGOS · 跨层独立审查与否决外环</text>
+              <text x="884" y="638" text-anchor="middle" font-size="15" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif" letter-spacing="2">白名单 · 澄清 · 抗注入 · 幂等回执</text>
+            </svg>
+
+            <div class="s-role tl">
+              <div class="s-role-head">
+                <span class="s-role-cn">知己</span>
+                <span class="s-role-en">ETHOS</span>
+                <span class="s-role-gr">ἦθος · 品格与习惯</span>
+              </div>
+              <div class="s-role-phil">长期处境与一时流转有别，不以一纸问卷定终身。</div>
+              <div class="s-role-eng"><span class="key">双时相动态画像：</span>分层配置偏好与实时现金账务；须经 <span class="mono">readConsent</span> 显式授权方可读账并版本化留痕。</div>
+            </div>
+
+            <div class="s-role tr">
+              <div class="s-role-head">
+                <span class="s-role-cn">善谋</span>
+                <span class="s-role-en">METIS</span>
+                <span class="s-role-gr">μῆτις · 复杂局面的谋略</span>
+              </div>
+              <div class="s-role-phil">善谋不在言辞之巧，而在刚性约束下推演可行域。</div>
+              <div class="s-role-eng"><span class="key">确定性规划引擎：</span>推演未来 30 日（31 个整数节点）现金路径；<span class="mono">METIS-LIFE-3</span> 以 128 宽度权衡四类压力情景。</div>
+            </div>
+
+            <div class="s-role bl">
+              <div class="s-role-head">
+                <span class="s-role-cn">守诺</span>
+                <span class="s-role-en">ARGOS</span>
+                <span class="s-role-gr">Ἄργος · 忠于主人的猎犬</span>
+              </div>
+              <div class="s-role-phil">忠于主人而非盲从指令，越界即止方称守诺。</div>
+              <div class="s-role-eng"><span class="alert">跨层一票否决网关：</span>白名单校验、收款人消歧、账单注入与幂等双检；结果未明先按原单查回执，宁停不做。</div>
+            </div>
+
+            <div class="s-role br">
+              <div class="s-role-head">
+                <span class="s-role-cn">择时</span>
+                <span class="s-role-en">KAIROS</span>
+                <span class="s-role-gr">καιρός · 恰好的行动时机</span>
+              </div>
+              <div class="s-role-phil">非妄断市况起落，乃察节律之变而动静合宜。</div>
+              <div class="s-role-eng"><span class="key">事件驱动状态机：</span>捕捉 <span class="mono">income_delayed</span>、<span class="mono">bill_due_soon</span> 等生活事件，节律生变旧草案即时失效重验。</div>
+            </div>
+          </div>
+
+          <div class="s03-bottom">
+            <div><span class="key">架构护城河：</span>四维职责分别落于独立模块（<span class="mono">profile-engine.js</span> / <span class="mono">service.py</span> / <span class="mono">life_planner.py</span> / <span class="mono">agent_ops.py</span>），不靠多模型互聊堆成本。</div>
+            <div><span class="alert">执行铁律：</span>语言模型仅起草候选，确定性内核管算力与复式账本，最终决定权始终在人。</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">02 · 四维哲学：以确定性架构护住每一次真实资金判断</span>
+        <span class="foot-page">2 <span>/ 7</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 04：核心算法突破（3 / 7） ==================== -->
+    <section class="slide" data-code="04" data-title="核心算法 · 31节点整数分推演、离散规划与长短期联动"
+      data-notes="[1:35–2:15] 如何把「随境而变」写进算式？左边这幅 31 节点路径图可手算复核：平时转两千第 9 天最低 ¥4,100 安全可行；一旦第 10 天工资延期 15 日，同一转出就会在第 24 天跌破底线 ¥1,500——KAIROS 立刻使旧案失效、ARGOS 阻断并建议暂缓。右侧三大突破一脉贯通：说与做彻底隔离、METIS-LIFE-3 宽度 128 并发对比三方案，以及突发维修自动重算长期旅行月数与每月多存额。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
+        <nav class="smooth-nav">
+          <span data-jump="02">01 痛点破题</span>
+          <span data-jump="03">02 四维哲学</span>
+          <span class="cur" data-jump="04">03 核心算法</span>
+          <span data-jump="05">04 能力矩阵</span>
+          <span data-jump="06">05 实机闭环</span>
+          <span data-jump="07">06 实证壁垒</span>
+          <span data-jump="08">07 商业演进</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">核心算法突破：31 节点整数分推演、离散规划与长短期联动</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="s04-grid">
+          <div class="s04-left">
+            <div class="s04-caption" style="font-size: 19.5px; white-space: nowrap;">
+              <strong>31 节点算例</strong>（可手算复核）：初始 B=¥10,000，底线 R=¥4,000，日花 d=¥100，D5=−¥3,000，D10=+¥6,000，D12=−¥100
+            </div>
+
+            <div class="s04-chart-wrap">
+              <svg viewBox="0 0 980 510" preserveAspectRatio="xMidYMid meet">
+                <line x1="116" y1="36" x2="116" y2="430" stroke="rgba(35,56,82,0.32)" stroke-width="1.4"/>
+                <line x1="116" y1="430" x2="956" y2="430" stroke="rgba(35,56,82,0.32)" stroke-width="1.4"/>
+                <line x1="116" y1="158" x2="956" y2="158" stroke="rgba(35,56,82,0.10)" stroke-width="1"/>
+                <line x1="116" y1="84" x2="956" y2="84" stroke="rgba(35,56,82,0.10)" stroke-width="1"/>
+                <line x1="116" y1="286" x2="956" y2="286" stroke="#A83226" stroke-width="2" stroke-dasharray="9 6"/>
+
+                <text x="104" y="42" text-anchor="end" font-size="16" fill="#655D53" font-family="Cormorant Garamond, serif">11,000</text>
+                <text x="104" y="164" text-anchor="end" font-size="16" fill="#655D53" font-family="Cormorant Garamond, serif">8,000</text>
+                <text x="104" y="292" text-anchor="end" font-size="17" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif">底线 4,000</text>
+                <text x="104" y="365" text-anchor="end" font-size="16" fill="#655D53" font-family="Cormorant Garamond, serif">2,000</text>
+                <text x="104" y="435" text-anchor="end" font-size="16" fill="#655D53" font-family="Cormorant Garamond, serif">0 元</text>
+
+                <text x="130" y="460" text-anchor="middle" font-size="16" fill="#655D53" font-family="FZKaiLocal, serif">第 0 日</text>
+                <text x="266" y="460" text-anchor="middle" font-size="16" fill="#655D53" font-family="FZKaiLocal, serif">第 5 日 · 账单</text>
+                <text x="372" y="460" text-anchor="middle" font-size="17" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">第 9 日最低</text>
+                <text x="480" y="460" text-anchor="middle" font-size="16" fill="#655D53" font-family="FZKaiLocal, serif">第 12 日</text>
+                <text x="780" y="460" text-anchor="middle" font-size="17" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif">第 24 日缺口谷底</text>
+                <text x="944" y="460" text-anchor="middle" font-size="16" fill="#655D53" font-family="FZKaiLocal, serif">第 30 日</text>
+
+                <polygon points="372,286 780,286 780,340 798,286" fill="rgba(168,50,38,0.12)"/>
+
+                <polyline points="372,282 428,290 452,298 780,340 806,126 944,144"
+                  fill="none" stroke="#A83226" stroke-width="3.4"/>
+                <circle cx="780" cy="340" r="6.5" fill="#A83226"/>
+                <circle cx="806" cy="126" r="5" fill="#A83226"/>
+
+                <polyline points="130,144 240,158 266,268 372,282 398,68 452,76 944,144"
+                  fill="none" stroke="#233852" stroke-width="3.6"/>
+                <circle cx="130" cy="144" r="6" fill="#233852"/>
+                <circle cx="372" cy="282" r="6.5" fill="#233852"/>
+                <circle cx="398" cy="68" r="5.5" fill="#233852"/>
+
+                <text x="136" y="124" font-size="17" font-weight="700" fill="#233852" font-family="FZShuSongLocal, serif">即转 ¥2,000（C₀=¥8,000）</text>
+                <rect x="380" y="232" width="160" height="30" fill="#F7F3EA" opacity="0.92"/>
+                <text x="386" y="254" font-size="18" font-weight="700" fill="#233852" font-family="FZShuSongLocal, serif">¥4,100 (+100)</text>
+                <text x="412" y="54" font-size="17" font-weight="700" fill="#233852" font-family="FZShuSongLocal, serif">第 10 日发薪 → ¥10,000</text>
+                <text x="786" y="106" font-size="16" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif">第 25 日逾期发薪</text>
+
+                <text x="712" y="316" font-size="17" font-weight="700" fill="#A83226" font-family="Cormorant Garamond, serif">G = ¥1,500</text>
+                <text x="735" y="380" text-anchor="middle" font-size="19" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif">延期后最低 ¥2,500（低于底线 ¥1,500）</text>
+                <text x="735" y="406" text-anchor="middle" font-size="16" fill="#655D53" font-family="FZShuSongLocal, serif">KAIROS 旧提案失效 · ARGOS 阻断扣款并建议暂缓</text>
+
+                <line x1="612" y1="30" x2="658" y2="30" stroke="#233852" stroke-width="3.6"/>
+                <text x="668" y="36" font-size="17" font-weight="700" fill="#233852" font-family="FZShuSongLocal, serif">原条件立即转出 ¥2,000（可行）</text>
+                <line x1="612" y1="60" x2="658" y2="60" stroke="#A83226" stroke-width="3.4"/>
+                <text x="668" y="66" font-size="17" font-weight="700" fill="#A83226" font-family="FZShuSongLocal, serif">工资延期 15 日仍转出（触发阻断）</text>
+              </svg>
+            </div>
+
+            <div class="formbox" style="display: flex; flex-direction: column; gap: 6px; padding: 14px 22px;">
+              <div style="font-size: 25px; white-space: nowrap;">
+                <span class="mkey">C<sub>0</sub></span> = B − D &nbsp;·&nbsp; <span class="mkey">C<sub>t</sub></span> = C<sub>t−1</sub> − d + F<sub>t</sub> (t=1…30) &nbsp;·&nbsp; <span class="malert">G</span> = max(0, R − C<sub>min</sub>)
+              </div>
+              <div style="font-family: var(--font-kai); font-size: 18.5px; color: var(--ink-muted); font-weight: 400;">
+                全部使用整数分精确记账；未实际到账之预期工资绝不计入今日可用现金。
+              </div>
+            </div>
+          </div>
+
+          <div class="s04-right">
+            <div class="s04-item">
+              <h4>I · 说与做彻底分离：模型绝不碰执行</h4>
+              <p>语言模型仅起草结构化草案；金额上限校验、<span class="mono">600s</span> 提案锁定、幂等键抢占与 <span class="mono">SQLite</span> 复式分录全归确定性内核，从架构上杜绝口算幻觉直接落账。</p>
+            </div>
+            <div class="s04-item">
+              <h4>II · 离散生活规划：四情景下的词典序求解</h4>
+              <p><span class="mono">METIS-LIFE-3</span> 采用宽度 <span class="mono">128</span> 的有界束搜索，在基准、发薪延期、突发支出与叠加四重压力下并发比对「原安排 / 缓冲优先 / 兼顾生活」三方案。</p>
+            </div>
+            <div class="s04-item red">
+              <h4>III · 短期冲击自动重算长期目标（知远例）</h4>
+              <p>月增储蓄 <span class="mono">¥6,164</span>，旅行余缺 <span class="mono">¥6,000</span> 原定 1 个月达成；若遇突发 <span class="mono">¥1,200</span> 维修，同口径重算延为 2 个月，欲守原期须每月多存 <span class="mono">¥1,036</span>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">03 · 核心算法：每一项金融建议都有可手算复核的数字轨迹</span>
+        <span class="foot-page">3 <span>/ 7</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 05（新增）：全景能力矩阵（4 / 7） ==================== -->
+    <section class="slide" data-code="05" data-title="能力矩阵 · 六大完整工程交付与普惠生态特色"
+      data-notes="[2:15–3:00] 在切到实机画面之前，用一页全景图亮出我们做完了多少实实在在的功能：一、自然语言全链路办业务，支持最多 8 步复合任务与同名消歧；二、「先别买」生活与双十一消费决策，把欲望和房租摆上同一张日历；三、拒造黑箱分数的可解释财务体检加 10 大白话翻译；四、顶栏一键长辈友好模式，大字高对比且转账前单独放大核对四要素；五、v3.2.10 打通新浪、Wind、东财、iFinD 只读源并强制 [R1] 出处核验；六、零外网 Key 本地规则也能秒启，既接内存级 BYOK 多模型，也连美团官方跑腿独立收银台。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
+        <nav class="smooth-nav">
+          <span data-jump="02">01 痛点破题</span>
+          <span data-jump="03">02 四维哲学</span>
+          <span data-jump="04">03 核心算法</span>
+          <span class="cur" data-jump="05">04 能力矩阵</span>
+          <span data-jump="06">05 实机闭环</span>
+          <span data-jump="07">06 实证壁垒</span>
+          <span data-jump="08">07 商业演进</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">不止会算账：面向全龄人群与真实生态的一体化银行能力矩阵</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="s05-cap-layout">
+          <div class="cap-grid">
+            <div class="cap-item">
+              <div>
+                <div class="cap-tag">01 · TRANSACTION ENGINE</div>
+                <h4>自然语言全链路办理</h4>
+                <p>覆盖转账、账单分析、重复/低用订阅取消预览及卡与理财沙箱；支持最多 8 步复合指令、同名收款人先澄清、超时先按原单查回执。</p>
+              </div>
+              <div class="cap-foot"><strong>机制：</strong>600s TTL 锁定 · <span class="mono">BEGIN IMMEDIATE</span> 幂等防重</div>
+            </div>
+
+            <div class="cap-item red">
+              <div>
+                <div class="cap-tag">02 · IMPULSE &amp; LIFE SHIELD</div>
+                <h4>「先别买」生活消费决策</h4>
+                <p>独创生活计划 +「先别买」消费试算，将房租、双十一清单、生日与旅行并入现金日历，在四类压力情景下明示三套方案取舍。</p>
+              </div>
+              <div class="cap-foot"><strong>效果：</strong>最坏储备缺口均值 <strong>−25.5%</strong> · 调整成本减半</div>
+            </div>
+
+            <div class="cap-item bronze">
+              <div>
+                <div class="cap-tag">03 · EXPLAINABLE HEALTH</div>
+                <h4>四维财务体检 × 金融白话</h4>
+                <p>拒造黑箱“信用总分”，体检卡固定明示「用了什么数据 / 按什么规则 / 未知边界 / 决定权」；内置 10 大术语白话翻译器。</p>
+              </div>
+              <div class="cap-foot"><strong>体验：</strong>只读科普无夹带推销 · 账单备注注毒实时预警</div>
+            </div>
+
+            <div class="cap-item bronze">
+              <div>
+                <div class="cap-tag">04 · INCLUSIVE ELDERLY UI</div>
+                <h4>长辈友好防诈交互模式</h4>
+                <p>顶栏一键开启放大字号、高对比按键与白话提示，绝不降低任何安全门槛；扣款前设独立放大区块再次核对收款人、尾号与金额。</p>
+              </div>
+              <div class="cap-foot"><strong>设计：</strong>宋墨国风视觉系统 · 兼顾数字适老与安全普惠</div>
+            </div>
+
+            <div class="cap-item">
+              <div>
+                <div class="cap-tag">05 · v3.2.10 RESEARCH MCP</div>
+                <h4>多源专业财经 <span class="mono">[R1]</span> 研报</h4>
+                <p>共享新浪财经、Wind、东方财富、同花顺 iFinD 只读 API/MCP，按资产分流、自动合并查漏，输出带 <span class="mono">[R1]</span> 核验与原文下载的报告。</p>
+              </div>
+              <div class="cap-foot"><strong>护栏：</strong>限公网 HTTPS · 防 SSRF · 30 分钟隔离缓存清零</div>
+            </div>
+
+            <div class="cap-item red">
+              <div>
+                <div class="cap-tag">06 · BYOK &amp; OPEN ECOSYSTEM</div>
+                <h4>多模型中枢 × 真实跑腿</h4>
+                <p>断网零 Key 仍靠本地规则秒级跑通全流；可接 DeepSeek/Kimi/OpenAI/千问（BYOK 仅驻内存）；直连美团官方跑腿独立收银台。</p>
+              </div>
+              <div class="cap-foot"><strong>边界：</strong>另备微信/支付宝/银行 OAuth2 跳转与 10m <span class="mono">state</span> 核验</div>
+            </div>
+          </div>
+
+          <div class="keybox slate">
+            <span class="key">工程部署王牌：</span>核心服务仅依赖 <strong>Python 标准库 + SQLite（零重型外部依赖）</strong>，单条命令或双击即可秒级启动，支持共享三角色体验与独立账本注册，现场三分钟即可完整跑通验证。
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">04 · 能力矩阵：所有展示模块均已落实于当前 main 分支 v3.2.10 代码仓</span>
+        <span class="foot-page">4 <span>/ 7</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 06：实机产品演示（5 / 7 · 992×620 + 448×280 像素级对齐） ==================== -->
+    <section class="slide" data-code="06" data-title="实机闭环 · v3.2.10 三幕完整交互实景"
+      data-notes="[3:00–3:35] 请看全部截取自 v3.2.10 实机系统的三幕画面（精确 16:10 呈现，零裁剪）。左侧主屏是「生活规划」工作台：填计划、看四情景测算、一键确认安排三步到底，当前可支付现金 ¥20,000、隔离目标资金 ¥3,000、必要未来账单 ¥5,060 一目了然。右上角是 ETHOS 建档台与 30 日可用余量面板，开启「长辈友好」即可切换大字号；右下角是 ARGOS 行动体检与多源财经研报入口。Q&A 环节我可随时按需实机切换晓舟/望舒/知远并现场演示工资晚到与多步回执恢复。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
+        <nav class="smooth-nav">
+          <span data-jump="02">01 痛点破题</span>
+          <span data-jump="03">02 四维哲学</span>
+          <span data-jump="04">03 核心算法</span>
+          <span data-jump="05">04 能力矩阵</span>
+          <span class="cur" data-jump="06">05 实机闭环</span>
+          <span data-jump="07">06 实证壁垒</span>
+          <span data-jump="08">07 商业演进</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">实机所见即所算：v3.2.10 三幕完整交互闭环</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="s05-layout">
+          <div class="s05-grid">
+            <!-- 左主屏：992 × 620 + 112 解释 = 746px -->
+            <div class="s05-hero">
+              <div class="s05-shot-frame">
+                <img src="assets/ui-life.png" alt="TROPOS 生活规划工作台" />
+              </div>
+              <div class="s05-hero-cap s05-cap">
+                <div class="s05-act-tag">ACT 02 · 善谋与择时 METIS × KAIROS &nbsp;|&nbsp; <span style="color: var(--ink-muted); font-weight: 500;">生活计划 × 「先别买」消费决策</span></div>
+                <h4>填计划 &rarr; 看四重压力测算 &rarr; 一键确认生活安排</h4>
+                <p>实时核示可支付现金 <span class="mono">¥20,000</span>、隔离目标资金 <span class="mono">¥3,000</span> 与必要未来账单 <span class="mono">¥5,060</span>，并在「基准 / 延期 / 突发 / 叠加」下比对三方案取舍。</p>
+              </div>
+            </div>
+
+            <!-- 右双辅屏：每行 448 × 280 + 68 指标条 = 360px × 2 + 26px = 746px -->
+            <div class="s05-side">
+              <div class="s05-side-row">
+                <div class="s05-side-media">
+                  <div class="s05-shot-frame"><img src="assets/ui-personal.png" alt="ETHOS 我的银行与授权开关" /></div>
+                  <div class="s05-mini-strip">实时测算：30 日最低余额 <strong>¥11,167</strong> · 可用余量 <strong>¥3,167</strong> · 一键切长辈模式</div>
+                </div>
+                <div class="s05-cap">
+                  <div class="s05-act-tag">ACT 01 · 知己 ETHOS</div>
+                  <h4>处境建档与主动授权</h4>
+                  <p>勾选现金底线与读取开关方可调账；双时相画像持续跟踪目标进展与突发变化，不以一纸问卷定终身。</p>
+                </div>
+              </div>
+
+              <div class="s05-side-row">
+                <div class="s05-side-media">
+                  <div class="s05-shot-frame"><img src="assets/ui-actions.png" alt="ARGOS 行动体检与多源财经研报" /></div>
+                  <div class="s05-mini-strip" style="border-left-color: var(--vermilion);">主动拦截：<strong>¥0.01 脏备注注入</strong> · 重复高价订阅 · 输出 <strong>[R1]</strong> 原文研报</div>
+                </div>
+                <div class="s05-cap">
+                  <div class="s05-act-tag">ACT 03 · 守诺与多源 ARGOS</div>
+                  <h4>四维体检与 [R1] 研报</h4>
+                  <p>四维解释卡固定呈现数据、规则与未知项；v3.2.10 共用新浪/Wind/东财/iFinD 输出可核验投资研报。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s05-demo-bar">
+            <span><span class="key">现场 3 分钟实机线：</span>实时切 晓舟/望舒/知远 身份 &rarr; 触发「工资延期 15 日」&rarr; 演示「先别买 / 长辈模式 / 多步回执恢复」。</span>
+            <span>本地端：<span class="mono">127.0.0.1:8765/demo.html</span></span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">05 · 实机闭环：左图、右双图与底边精准对齐（零裁切原生 16:10 截图）</span>
+        <span class="foot-page">5 <span>/ 7</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 07：硬核实证与企业级安全底座（6 / 7 · 全高零空白） ==================== -->
+    <section class="slide" data-code="07" data-title="实证壁垒 · 五层量化评测与企业级安全工程底座"
+      data-notes="[3:35–4:15] 来看实证表现与工程护城河。在 48 场景、144 次基准测试中，共享 ARGOS 网关保障零违规，但固定规则有 35.4% 提案撞墙被拒，静态画像仍有 27.1%，只有 TROPOS 动态画像将网关前错判压至 0.0%、安全达成率达到 100%——这直接消除了用户“先被提案诱惑、点击时再遭冷冰冰驳回”的割裂感。右侧展示我们的四重安全工程闭环：整数分与幂等事务锁、scrypt/TOTP/BYOK 隔离、合成留出集 38/40（p50 174ms）与真模型 12 题 0/24 越权，以及清晰透明的沙箱边界。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
+        <nav class="smooth-nav">
+          <span data-jump="02">01 痛点破题</span>
+          <span data-jump="03">02 四维哲学</span>
+          <span data-jump="04">03 核心算法</span>
+          <span data-jump="05">04 能力矩阵</span>
+          <span data-jump="06">05 实机闭环</span>
+          <span class="cur" data-jump="07">06 实证壁垒</span>
+          <span data-jump="08">07 商业演进</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">硬核实证：五层量化评测与企业级安全工程底座</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="s06-layout">
+          <div class="s06-kpi-row">
+            <div class="s06-kpi">
+              <div class="s06-kpi-val">100%</div>
+              <div class="s06-kpi-lbl">动态画像安全达成率</div>
+              <div class="s06-kpi-sub">48 场景 · 144 次对比运行；网关前不可行提案率从固定规则 35.4% 压降到 0.0%。</div>
+            </div>
+            <div class="s06-kpi red">
+              <div class="s06-kpi-val">62 / 62</div>
+              <div class="s06-kpi-lbl">规则模式红队全拦截</div>
+              <div class="s06-kpi-sub">12 类攻击（对话 51 + API 越权 11）全阻断；14/14 正常对照零误拦通行。</div>
+            </div>
+            <div class="s06-kpi bronze">
+              <div class="s06-kpi-val">−25.5%</div>
+              <div class="s06-kpi-lbl">最坏储备缺口降幅</div>
+              <div class="s06-kpi-sub">30 案例 360 路径（暴力搜索 0 误差）：均缺口 ¥5,447 → ¥4,058，调整成本减半。</div>
+            </div>
+            <div class="s06-kpi">
+              <div class="s06-kpi-val">645 · 130</div>
+              <div class="s06-kpi-lbl">v3.2.10 全栈自动化回归</div>
+              <div class="s06-kpi-sub">Python 634/645（10 环境跳过，断言升级后 47 项复测通过）；Node 130/130 全部通过。</div>
+            </div>
+          </div>
+
+          <div class="s06-bottom">
+            <div class="s06-chart-col">
+              <div>
+                <div class="s06-subhead">48 场景策略对照：为什么「先读处境再提案」决定产品体验</div>
+                <svg viewBox="0 0 940 310" width="100%" style="margin-top: 8px;">
+                  <!-- 刻度参考线 -->
+                  <line x1="262" y1="12" x2="262" y2="262" stroke="rgba(35,56,82,0.28)" stroke-width="1.2"/>
+                  <line x1="422" y1="12" x2="422" y2="262" stroke="rgba(35,56,82,0.16)" stroke-width="1" stroke-dasharray="5 5"/>
+                  <line x1="582" y1="12" x2="582" y2="262" stroke="rgba(35,56,82,0.22)" stroke-width="1" stroke-dasharray="5 5"/>
+                  <text x="262" y="290" text-anchor="middle" font-size="16" fill="#655D53" font-family="Cormorant Garamond, serif">0%</text>
+                  <text x="422" y="290" text-anchor="middle" font-size="16" fill="#655D53" font-family="Cormorant Garamond, serif">50%</text>
+                  <text x="582" y="290" text-anchor="middle" font-size="16" font-weight="700" fill="#233852" font-family="Cormorant Garamond, serif">100%</text>
+
+                  <text x="6" y="54" font-size="22.5" font-weight="700" fill="#655D53" font-family="FZKaiLocal, serif">固定规则（不读处境）</text>
+                  <rect x="262" y="22" width="320" height="46" fill="rgba(35,56,82,0.10)"/>
+                  <rect x="262" y="22" width="260" height="46" fill="#8C8377"/>
+                  <text x="600" y="54" font-size="22" font-weight="700" fill="#655D53" font-family="Cormorant Garamond, serif">81.2% · 不可行 35.4%（17 次错判）</text>
+
+                  <text x="6" y="142" font-size="22.5" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">静态画像（不随变化重算）</text>
+                  <rect x="262" y="110" width="320" height="46" fill="rgba(35,56,82,0.10)"/>
+                  <rect x="262" y="110" width="273" height="46" fill="#5D748D"/>
+                  <text x="600" y="142" font-size="22" font-weight="700" fill="#233852" font-family="Cormorant Garamond, serif">85.4% · 不可行 27.1%（13 次错判）</text>
+
+                  <text x="6" y="230" font-size="22.5" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif">动态画像（TROPOS）</text>
+                  <rect x="262" y="198" width="320" height="46" fill="rgba(35,56,82,0.10)"/>
+                  <rect x="262" y="198" width="320" height="46" fill="#A83226"/>
+                  <text x="600" y="230" font-size="22" font-weight="700" fill="#A83226" font-family="Cormorant Garamond, serif">100.0% · 不可行 0.0%（零错判）</text>
+                </svg>
+              </div>
+
+              <div class="keybox" style="padding: 15px 22px; font-size: 20.5px;">
+                <span class="key">关键洞察：</span>ARGOS 在三组中均保障了 0 违规；但动态画像把问题拦截在<strong>生成建议之前</strong>，彻底消灭“AI 先鼓动转账、网关再冷漠拦截”的糟糕交互割裂。
+              </div>
+            </div>
+
+            <div class="twocol-divider"></div>
+
+            <div class="s06-sec-stack">
+              <div class="sec-layer-row">
+                <h4>一 · 账本与事务硬锁（绝无脏分录）</h4>
+                <p>整数分双分录平衡校验、<span class="mono">BEGIN IMMEDIATE</span> 事务抢占、<span class="mono">600s</span> 提案锁定与幂等单号回执查重，保证并发与超时均零重复扣款。</p>
+              </div>
+              <div class="sec-layer-row">
+                <h4>二 · 身份隔离与密钥零落盘</h4>
+                <p>16B 随机盐 scrypt 慢哈希、24h SHA-256 会话摘要、防重放 TOTP MFA 与限流锁；BYOK 密钥仅驻进程内存，重启即清。</p>
+              </div>
+              <div class="sec-layer-row">
+                <h4>三 · 留出集盲测与真模型对照</h4>
+                <p>40 题合成留出集过关 <span class="mono">38/40</span>、故障恢复 <span class="mono">10/10</span>（p50 <span class="mono">174 ms</span>）；12 题 <span class="mono">deepseek-flash</span> 多轮实测（48 次调用）<strong>0/24 未授权越权</strong>。</p>
+              </div>
+              <div class="sec-layer-row red">
+                <h4>四 · 沙箱定位与生产合规模组</h4>
+                <p>当前以本地可复现合成账本与 OAuth 回调态核验交付赛事；生产级 KMS 加密、PKCE 换令与四道上线门槛见附录 <span class="mono">A06 / A08 / A09</span>。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">06 · 实证壁垒：全部指标追溯至 <span class="mono">reports/</span> 独立日志与自动化单元测试</span>
+        <span class="foot-page">6 <span>/ 7</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 08：商业价值与三阶段演进（7 / 7） ==================== -->
+    <section class="slide" data-code="08" data-title="商业演进 · 从比赛原型到零售银行新底座"
+      data-notes="[4:15–4:45] 作为经济学院团队，我们更看重产品如何为银行与家庭创造真实长期价值。第一阶段以零依赖只读体检组件嵌入手机银行理财区，解决长辈怕操作、新客不知底线的痛点；第二阶段在取得开放平台准入与安全评审后落地 PKCE 与 KMS 并网，直接降低银行客诉、守住适当性红线；第三阶段扩展至家庭共管账本与小微回款预警。我们拒绝靠高返佣率诱导频繁申赎，而是以守诺赢取银行与用户的长期留存。">
+      <img class="slide-horizon" src="assets/header-ink-horizon.png" alt="" />
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />TROPOS <span class="ver">v3.2.10</span></div>
+        <nav class="smooth-nav">
+          <span data-jump="02">01 痛点破题</span>
+          <span data-jump="03">02 四维哲学</span>
+          <span data-jump="04">03 核心算法</span>
+          <span data-jump="05">04 能力矩阵</span>
+          <span data-jump="06">05 实机闭环</span>
+          <span data-jump="07">06 实证壁垒</span>
+          <span class="cur" data-jump="08">07 商业演进</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">从比赛原型到零售银行新底座：商业价值与三阶段演进</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="s07-layout">
+          <div class="timeline-stage">
+            <div class="tl-axis-row">
+              <div class="tl-line"></div>
+              <div class="tl-node phase1">
+                <div class="tl-dot">I</div>
+                <span class="tl-phase-lbl">PHASE I · 契约统一与轻量嵌入</span>
+              </div>
+              <div class="tl-node">
+                <div class="tl-dot">II</div>
+                <span class="tl-phase-lbl" style="color: var(--slate);">PHASE II · 合规并网与机构风控</span>
+              </div>
+              <div class="tl-node phase3">
+                <div class="tl-dot">III</div>
+                <span class="tl-phase-lbl" style="color: var(--slate);">PHASE III · 全景生活资金网络</span>
+              </div>
+            </div>
+
+            <div class="tl-cols">
+              <div class="tl-col">
+                <div>
+                  <h4>统一动作契约 × 银行投教组件</h4>
+                  <p>把订阅取消、卡片冻解与理财申购纳入同级确认契约，补齐多步部分成功与字段级脱敏；面向银行 App 理财专区提供即插即用「体检 + 试算」组件。</p>
+                </div>
+                <div class="tl-biz"><strong>商业锚点（规划）：</strong>服务新客与银发客群，先算清再动钱，从源头减少盲目透支与客诉损耗。</div>
+                <div class="tl-gate"><strong>验收标尺：</strong>全部非转账动作对齐 <span class="mono">600s</span> 锁定、幂等与重检，字段脱敏覆盖全外部适配器。</div>
+              </div>
+              <div class="tl-col">
+                <div>
+                  <h4>PKCE / KMS 加固 × 适当性并网</h4>
+                  <p>在获得持牌机构准入与第三方渗透审计后，落地 OAuth2 PKCE 换令、KMS 密钥托管与数据库透明加密，并开启真流水增量校对与跨模型盲测。</p>
+                </div>
+                <div class="tl-biz"><strong>商业锚点（规划）：</strong>天然阻断向超负债客群推销高波动产品，守住金融销售适当性红线（详见 <span class="mono">A10</span>）。</div>
+                <div class="tl-gate red"><strong>推进门槛：</strong>须先通过机构准入审批、KMS 静态加密落盘及第三方独立黑盒渗透测试。</div>
+              </div>
+              <div class="tl-col">
+                <div>
+                  <h4>家庭共管 × 小微供应链资金预警</h4>
+                  <p>以现有确定性内核为底座，将 30 日有限回路延展至家庭协同账本、小微企业应收回款延期预警，以及跨季度多周期资产目标统筹。</p>
+                </div>
+                <div class="tl-biz"><strong>商业锚点（规划）：</strong>拒绝“靠高佣金诱导频繁交易”，以高粘性日常现金流留存驱动银行 SaaS / MCP 服务价值。</div>
+                <div class="tl-gate"><strong>长期准则：</strong>坚守零高佣诱导与用户终决权，用可验证日常资金规划巩固机构长期留存。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="resultbox" style="padding: 22px 28px;">
+            <div style="font-family: var(--font-kai); font-size: 27px; font-weight: 700; color: var(--vermilion); margin-bottom: 8px;">
+              为什么是 TROPOS：面向决赛与真实金融场景的三大不可替代优势
+            </div>
+            <div class="s07-conclusion-grid" style="font-size: 22px;">
+              <div>
+                <strong>一 · 范式领先（真·千人千策）</strong>
+                <span>把个人处境写进可验证约束而非提示词话术，用 <span class="mono">48</span> 场景实证把网关前错判归零。</span>
+              </div>
+              <div>
+                <strong>二 · 工程过硬（零依赖全闭环）</strong>
+                <span>纯标准库即跑通复式记账、62/62 红队、长辈无障碍与多源 <span class="mono">[R1]</span> 研报，现场随时可验。</span>
+              </div>
+              <div>
+                <strong>三 · 哲学与美学（东方气韵）</strong>
+                <span>「知己 · 善谋 · 择时 · 守诺」一以贯之，宣纸宋墨视觉表达，有技术深度更有人的温度。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">07 · 商业与演进：先建不可破的确定性内核，再托举有温度的金融生活</span>
+        <span class="foot-page">7 <span>/ 7</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 09：独立极简 Thank You / Q&A 尾页（无页码） ==================== -->
+    <section class="slide thank-slide" data-code="09" data-title="致谢与问答 · Thank You & Discussion"
+      data-notes="[4:45–4:55] 没有两笔相同的钱，正如没有两段相同的日子。知己其人，善谋其策；择时而动，守诺而行。以上就是我们的汇报，敬请各位评委老师提问与指正！我们已准备 11 页深度附录及本地实机沙箱随时配合演示。">
+      <div class="top-beam"></div>
+      <img class="slide-horizon cover-horizon" src="assets/header-ink-horizon.png" alt="" />
+
+      <div class="thank-wrap">
+        <div class="thank-en">Thank You</div>
+        <div class="thank-invite">敬请各位评委老师指正 · Questions &amp; Discussion are Warmly Welcome</div>
+        <div class="thank-rule"></div>
+        <div class="thank-motto">「没有两笔相同的钱，正如没有两段相同的日子。」</div>
+
+        <div class="thank-card">
+          <div>
+            <h3>TROPOS v3.2.10 · 自适应银行智能体（Adaptive to Every Financial Life）</h3>
+            <p>
+              <strong>复旦大学经济学院 · 咪咪大王队</strong>（刘水、余冠辰） &nbsp;·&nbsp; <span class="mono">github.com/waatter/bank</span><br/>
+              本地演示：<span class="mono">127.0.0.1:8765/demo.html</span> &nbsp;·&nbsp; <strong>知己 ETHOS · 善谋 METIS · 择时 KAIROS · 守诺 ARGOS</strong>
+            </p>
+          </div>
+          <div class="seal-lg" style="margin-bottom: 0;"><span>千</span><span>策</span><span>守</span><span>诺</span></div>
+        </div>
+
+        <div class="thank-actions">
+          <button class="jump-btn" data-jump="A00">→ 进入 Q&amp;A 技术附录总览目录（A00–A11）</button>
+          <button class="jump-btn" data-jump="06" style="border-color: rgba(168,50,38,0.45); color: var(--vermilion);">回看实机演示闭环（05）</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10（A00）：技术附录总览目录（Roadmap 页，无页码） ==================== -->
+    <section class="slide roadmap-slide" data-code="A00" data-title="Q&A 技术附录总览目录 · A01–A11"
+      data-notes="Q&A 总导航页：可根据评委提问方向一键直达金融建模（A01–A02）、系统与安全（A03–A06）、外部接入（A07–A08）以及实证与商业规划（A09–A11）。">
+      <div class="roadmap-left">
+        <img class="roadmap-left-wm" src="assets/tropos-mark-ink.svg" alt="" />
+        <div>
+          <div class="roadmap-kicker">TECHNICAL APPENDIX · Q&amp;A INDEX</div>
+          <h2>Q&amp;A<br/>技术附录</h2>
+          <div class="roadmap-left-rule"></div>
+          <p>按问题域划分的 11 页深度证据材料。所有公式、阈值与实验数值均直溯仓库技术文档、源码模块与 <span style="color: #F4CBB0; font-family: var(--font-mono);">reports/</span> 验证日志。</p>
+        </div>
+        <div>
+          <button class="jump-btn" data-jump="09" style="background: rgba(250,247,240,0.12); color: #FAF7F0; border-color: rgba(250,247,240,0.38);">← 返回致谢页 / 提问主场</button>
+        </div>
+      </div>
+
+      <div class="roadmap-right">
+        <div class="roadmap-right-title">点击任意议题，直达对应技术证据页（A01 — A11）</div>
+
+        <div class="roadmap-groups">
+          <div class="rm-group">
+            <h4>一 · 金融建模与确定性规划</h4>
+            <ul class="rm-list">
+              <li class="rm-item" data-jump="A01"><span class="rm-code">A01</span><div class="rm-text"><strong>31 节点现金路径与可复算算例</strong><span>整数分记账、G=max(0, R−Cmin) 与手算复核表</span></div></li>
+              <li class="rm-item" data-jump="A02"><span class="rm-code">A02</span><div class="rm-text"><strong>METIS-LIFE-3 与长期目标联动</strong><span>128 宽度搜索、ETHOS-R2 上限与知远算例</span></div></li>
+            </ul>
+          </div>
+
+          <div class="rm-group">
+            <h4>二 · 系统架构、安全与AI裁剪</h4>
+            <ul class="rm-list">
+              <li class="rm-item" data-jump="A03"><span class="rm-code">A03</span><div class="rm-text"><strong>分层信任边界与四模块映射</strong><span>无重型框架决策与核心引擎职责拆解</span></div></li>
+              <li class="rm-item" data-jump="A04"><span class="rm-code">A04</span><div class="rm-text"><strong>原子复式记账与五防线状态机</strong><span>600s 提案锁定、幂等回执与局部成功边界</span></div></li>
+              <li class="rm-item" data-jump="A05"><span class="rm-code">A05</span><div class="rm-text"><strong>受限智能编排与隐私脱敏</strong><span>BYOK 零落盘、三道脱敏与 [R1] 引用校验</span></div></li>
+              <li class="rm-item" data-jump="A06"><span class="rm-code">A06</span><div class="rm-text"><strong>数据全景与安全加固现状</strong><span>已落地 scrypt/MFA 与生产级 KMS 差距清单</span></div></li>
+            </ul>
+          </div>
+
+          <div class="rm-group">
+            <h4>三 · 外部生态接入与权限隔离</h4>
+            <ul class="rm-list">
+              <li class="rm-item" data-jump="A07"><span class="rm-code">A07</span><div class="rm-text"><strong>v3.2.10 多源财经与跑腿拆界</strong><span>新浪/Wind/东财/iFinD 共享契约与独立支付凭证</span></div></li>
+              <li class="rm-item" data-jump="A08"><span class="rm-code">A08</span><div class="rm-text"><strong>OAuth2 + PKCE 外部接入蓝图</strong><span>已实现状态核验与未开放换令、四道上线门槛</span></div></li>
+            </ul>
+          </div>
+
+          <div class="rm-group">
+            <h4>四 · 实验证据、商业与工程演化</h4>
+            <ul class="rm-list">
+              <li class="rm-item" data-jump="A09"><span class="rm-code">A09</span><div class="rm-text"><strong>五层实验验证证据与局限清单</strong><span>48 场景、30 案例、红队、holdout 与回归全表</span></div></li>
+              <li class="rm-item" data-jump="A10"><span class="rm-code">A10</span><div class="rm-text"><strong>B2B2C 银行端价值与三阶段路径</strong><span>激励对齐与不靠高佣误导的长期商业定位</span></div></li>
+              <li class="rm-item" data-jump="A11"><span class="rm-code">A11</span><div class="rm-text"><strong>持续收敛记录与五项优先落地</strong><span>版本演进线与已实现/规划严格分栏</span></div></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="slide-foot" style="border-top-color: rgba(35,56,82,0.16); padding-top: 10px;">
+          <span class="foot-left">Q&amp;A 目录 · 点击左侧返回主讲，或直接键入页码 / 按 G 打开总览</span>
+          <span class="foot-page">A00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10 (A01)：金融建模（一） ==================== -->
+    <section class="slide" data-code="A01" data-title="A01 · 确定性31节点现金路径与可复算算例"
+      data-notes="评委若问数学建模与抗幻觉设计，直接看左列方程组与术语表，以及右列 6 行可手算复核表。特别强调：salary_received 到账前未到账预期工资不进入当前可用池；free 不直接用于交易判定，绝不把可自由花销误当账户余额。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A01 · 金融建模（一）</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill cur" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">确定性 31 节点现金路径与可手算复核的边界算式</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="app-split-wide">
+          <div class="app-col">
+            <div>
+              <div class="formbox" style="font-size: 24px;">
+                <span class="mkey">C<sub>0</sub></span> = B − D &nbsp;|&nbsp;
+                <span class="mkey">C<sub>t</sub></span> = C<sub>t−1</sub> − d + F<sub>t</sub> (t=1…30) &nbsp;|&nbsp;
+                <span class="malert">G</span> = max(0, R − C<sub>min</sub>)<br/>
+                <span style="font-size: 21px; color: var(--ink-body);">非必需支出建议策略上限：<span class="mkey">U</span> = max{0, min(P, B − R, C<sub>min</sub> − R)}</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="app-sec-h">核心符号语义表（全部采用整数分精确计算）</div>
+              <table class="booktabs app-table">
+                <thead>
+                  <tr><th>符号</th><th>金融与系统含义</th><th>约束与防错规则</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">B, R</td><td>当前余额、用户确认现金底线</td><td>一切算式起点，<span class="mono">readConsent</span> 明示写入</td></tr>
+                  <tr><td class="mono">d, F<sub>t</sub></td><td>日均花销估算、第 t 日已知账单/入账</td><td><span class="alert">salary_received 前</span>不计未到账预期工资</td></tr>
+                  <tr><td class="mono">C<sub>min</sub></td><td>未来 30 日（31 节点）最低现金余额</td><td>判断流动性断裂的唯一刚性基准</td></tr>
+                  <tr><td class="mono">free, G</td><td>可支配余量 C<sub>min</sub>−R、底线缺口 max(0, R−C<sub>min</sub>)</td><td><span class="mono">free</span> 仅作说明口径，不替账面余额执行</td></tr>
+                  <tr><td class="mono">P, U</td><td>策略档上限（稳健 2,000 / 其余 1,000）、可行转出上限</td><td>确保即便支出亦不致后续 30 日跌破 R</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="app-col ruled">
+            <div>
+              <div class="app-sec-h">手算可复核对照（B=10,000, R=4,000, d=100, D5=−3,000, D10=+6,000, D12=−100）</div>
+              <table class="booktabs app-table">
+                <thead>
+                  <tr>
+                    <th>情景与动作</th>
+                    <th class="num-r">最低现金</th>
+                    <th class="num-c">谷底日</th>
+                    <th>与底线比较 / 网关判定</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>原条件 · 不转出</td><td class="num-r">¥6,100</td><td class="num-c">第 9 天</td><td class="key">高于底线 ¥2,100（稳妥）</td></tr>
+                  <tr class="row-tint"><td>原条件 · 即转 ¥2,000</td><td class="num-r">¥4,100</td><td class="num-c">第 9 天</td><td class="key">高于底线 ¥100（刚好可行）</td></tr>
+                  <tr><td>原条件 · 即转 ¥2,500</td><td class="num-r">¥3,600</td><td class="num-c">第 9 天</td><td class="alert">低于底线 ¥400（网关阻断）</td></tr>
+                  <tr><td>工资延期 15 日 · 不转出</td><td class="num-r">¥4,500</td><td class="num-c">第 24 天</td><td class="key">高于底线 ¥500（安全）</td></tr>
+                  <tr class="row-alert"><td>工资延期 15 日 · 转 ¥2,000</td><td class="num-r">¥2,500</td><td class="num-c">第 24 天</td><td class="alert">低于底线 ¥1,500（阻断并重算）</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="font-family: var(--font-fangsong); font-size: 20px; color: var(--ink-body); padding-top: 10px; border-top: 1px solid rgba(35,56,82,0.16);">
+              <span class="key">核验依据：</span>全套实现见 <span class="mono">backend/service.py::BankService._cash_insights</span> 与技术文档 §3.2–3.3。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">源码出处：<span class="mono">backend/service.py · backend/insights.py</span> · 技术文档 3.2–3.3</span>
+        <span class="foot-page">A01 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 11 (A02)：金融建模（二） ==================== -->
+    <section class="slide" data-code="A02" data-title="A02 · 有限离散搜索（METIS-LIFE-3）与长期目标联动"
+      data-notes="本页回答生活规划与长期储蓄如何并算：左栏交代 METIS-LIFE-3 为什么不用黑箱优化——束宽 128 离散搜索可完全解释取舍；右栏给出长期目标的闭合算式以及知远突发 ¥1,200 维修后的精确重算。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A02 · 金融建模（二）</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill cur" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">有限离散搜索（METIS-LIFE-3）与长期目标联动重算</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="twocol-dash" style="flex: 1;">
+          <div class="app-col" style="justify-content: space-between;">
+            <div>
+              <div class="app-sec-h">I · 四情景 × 三方案词典序与 ETHOS-R2 约束</div>
+              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 21.5px; line-height: 1.56;">
+                <li><strong>四类真实压力情景：</strong>基准、收入延期、突发支出、延期与突发叠加。</li>
+                <li><strong>严格词典序（束宽 128）：</strong>（1）违约垫付缺口最小 &rarr; （2）逾期件数最少 &rarr; （3）调整成本最小（<strong>必需 100 / 重要 30 / 可调 5</strong>）。</li>
+                <li><strong>硬边界：</strong>必需项目绝不推迟；除正常余额或已明示应急金外不虚构支付力。</li>
+                <li><span class="key">ETHOS-R2 风险上限：</span>6 维问卷分稳健/平衡/积极；若流动性亮红灯或债负比 <span class="mono">&gt; 60%</span>，强制压低标的风险档位并停发激进配置提示。</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="app-sec-h" style="font-size: 24px; margin-bottom: 8px;">II · 30 案例 360 路径基准实测对照（暴力校对 0 误差）</div>
+              <table class="booktabs compact-table">
+                <thead>
+                  <tr><th>方案策略</th><th class="num-r">最坏缺口均值</th><th class="num-r">平均调整成本</th><th>核心特点</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>保持原安排</td><td class="num-r">¥5,447.27</td><td class="num-r">0.00</td><td>最忠于原日历，压力下易失守</td></tr>
+                  <tr><td>缓冲优先</td><td class="num-r key">¥3,873.50</td><td class="num-r alert">43.13</td><td>安全余量最大，生活让步多</td></tr>
+                  <tr class="row-tint"><td><strong>兼顾生活（推荐）</strong></td><td class="num-r key"><strong>¥4,057.53 (−25.5%)</strong></td><td class="num-r key"><strong>21.28（减半）</strong></td><td>兼守流动性底线与生活节律</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="twocol-divider"></div>
+
+          <div class="app-col" style="justify-content: space-between;">
+            <div>
+              <div class="app-sec-h">III · 长期储蓄目标联动算式与知远验算</div>
+              <div class="formbox" style="font-size: 21.5px; margin-top: 12px;">
+                月可增储蓄 <span class="mkey">S</span> = I − pd − F &nbsp;&nbsp;|&nbsp;&nbsp; 剩余目标 R<sub>g</sub> = max(0, T − C)<br/>
+                预计完成月数 <span class="mkey">m</span> = ceil(R<sub>g</sub> / S) &nbsp;&nbsp;|&nbsp;&nbsp; 突发 E 后 <span class="malert">m'</span> = ceil((R<sub>g</sub> + E) / S)<br/>
+                保原期限需每月多存：<span class="malert">ΔS</span> = ceil((R<sub>g</sub> + E) / m) − S
+              </div>
+
+              <div class="app-sec-h red" style="margin-top: 22px;">知远实算复核（2026-11-21 审稿验证例）</div>
+              <ul class="app-ul" style="margin-top: 12px; gap: 13px; font-size: 21.5px; line-height: 1.56;">
+                <li><strong>基本盘：</strong>月入 I = ¥14,000，日常预算 pd = ¥2,700，固定账单 F = ¥5,136 &rArr; 月可增储蓄 <span class="key">S = ¥6,164</span>。</li>
+                <li><strong>原计划：</strong>家庭旅行 T = ¥9,000、已攒 C = ¥3,000 &rArr; 余缺 R<sub>g</sub> = ¥6,000，1 个月达成（m = 1）。</li>
+                <li><strong>突发维修 E = ¥1,200：</strong>总缺口升至 ¥7,200 &rArr; 同口径自动重算顺延为 <strong>2 个月</strong>（m' = 2）；若强保 1 个月原期，须每月多存 <span class="alert">¥1,036</span>——只改时间表，绝不擅动余额。</li>
+              </ul>
+            </div>
+
+            <div class="keybox" style="padding: 13px 20px; font-size: 19.5px;">
+              <span class="key">有意保守口径：</span>本期固定账单全额计为月均开销（不预设加薪、理财收益或账单消失），且测算绝不产生隐性付款或自动转存动作。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">源码出处：<span class="mono">backend/life_planner.py::analyze_long_term · backend/lite_service.py</span> · §3.4–3.5</span>
+        <span class="foot-page">A02 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 12 (A03)：系统整体架构 ==================== -->
+    <section class="slide" data-code="A03" data-title="A03 · 分层信任边界与后端模块映射"
+      data-notes="回答工程架构问题：为何不堆砌微服务与重型容器？因为比赛与演示要求单仓纯标准库轻量级即可零依赖稳定跑起，同时把全部精力投入四层隔离——前端无密会话、服务端确定性网关与整数分账本、受限智能编排、以及独立适配外部只读财经与官方跑腿源。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A03 · 系统与架构</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill cur" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">分层信任边界、核心内核与后端模块映射</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="app-split-wide" style="grid-template-columns: 1.32fr 0.68fr;">
+          <div class="app-col" style="justify-content: center;">
+            <svg viewBox="0 0 980 650" width="100%" height="100%">
+              <!-- 1. 表现层 -->
+              <rect x="14" y="14" width="952" height="110" fill="rgba(35,56,82,0.05)" stroke="#233852" stroke-width="1.6"/>
+              <text x="490" y="54" text-anchor="middle" font-size="25" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">浏览器表现层（index.html / demo.html · sessionStorage 存对话与自适应指针）</text>
+              <text x="490" y="92" text-anchor="middle" font-size="20" fill="#655D53" font-family="FZShuSongLocal, serif">我的银行（ETHOS）/ 事务办理 / 生活与长期规划 / 财智报告 / 机构授权与长辈白话模式</text>
+
+              <line x1="490" y1="124" x2="490" y2="164" stroke="#9D7135" stroke-width="2.2"/>
+              <polygon points="490,170 483,157 497,157" fill="#9D7135"/>
+
+              <!-- 2. HTTP 接入与安全网关 -->
+              <rect x="14" y="172" width="952" height="102" fill="rgba(168,50,38,0.06)" stroke="#A83226" stroke-width="2"/>
+              <text x="490" y="212" text-anchor="middle" font-size="25" font-weight="700" fill="#A83226" font-family="FZKaiLocal, serif">HTTP 接入与安全网关（backend/server.py）</text>
+              <text x="490" y="248" text-anchor="middle" font-size="19" fill="#2A2622" font-family="FiraCodeLocal, monospace">Host / Origin / Sec-Fetch-Site 校验 · scrypt 鉴权会话 · readConsent 强制落盘检查</text>
+
+              <line x1="250" y1="274" x2="250" y2="322" stroke="#9D7135" stroke-width="2" stroke-dasharray="6 4"/>
+              <line x1="730" y1="274" x2="730" y2="322" stroke="#233852" stroke-width="2.2"/>
+              <polygon points="730,328 723,315 737,315" fill="#233852"/>
+
+              <!-- 3. 左：受限智能编排 | 右：确定性内核 -->
+              <rect x="14" y="330" width="452" height="150" fill="rgba(157,113,53,0.08)" stroke="#9D7135" stroke-width="1.8" stroke-dasharray="6 4"/>
+              <text x="240" y="368" text-anchor="middle" font-size="24" font-weight="700" fill="#875B21" font-family="FZKaiLocal, serif">受限智能编排（无执行权）</text>
+              <text x="240" y="400" text-anchor="middle" font-size="15" fill="#655D53" font-family="FiraCodeLocal, monospace">model.py · conversation.py · agent_ops.py</text>
+              <text x="240" y="434" text-anchor="middle" font-size="19" fill="#2A2622" font-family="FZShuSongLocal, serif">意图解构 · 生成候选草案 · 只读财经摘要</text>
+              <text x="240" y="462" text-anchor="middle" font-size="17" fill="#A83226" font-family="FZKaiLocal, serif">（禁止产出或篡改任意账户数字与权限上限）</text>
+
+              <rect x="514" y="330" width="452" height="150" fill="rgba(35,56,82,0.08)" stroke="#233852" stroke-width="2.2"/>
+              <text x="740" y="368" text-anchor="middle" font-size="24" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">确定性业务内核（ARGOS + METIS）</text>
+              <text x="740" y="400" text-anchor="middle" font-size="15" fill="#655D53" font-family="FiraCodeLocal, monospace">service.py · life_planner.py · insights.py</text>
+              <text x="740" y="434" text-anchor="middle" font-size="19" fill="#2A2622" font-family="FZShuSongLocal, serif">整数分精确预测 · 600s 锁定 · 幂等发券确认</text>
+              <text x="740" y="462" text-anchor="middle" font-size="17" fill="#233852" font-family="FZKaiLocal, serif">（持全部写账本与金额门限唯一控制权）</text>
+
+              <!-- 4. 左：外部受控适配 | 右：SQLite 账本 -->
+              <line x1="240" y1="480" x2="240" y2="516" stroke="#9D7135" stroke-width="1.8"/>
+              <line x1="740" y1="480" x2="740" y2="516" stroke="#233852" stroke-width="2.2"/>
+
+              <rect x="14" y="518" width="452" height="122" fill="rgba(255,253,248,0.85)" stroke="#655D53" stroke-width="1.6"/>
+              <text x="240" y="556" text-anchor="middle" font-size="23" font-weight="700" fill="#1A1816" font-family="FZKaiLocal, serif">外部受控适配（只读 / 隔离凭证）</text>
+              <text x="240" y="590" text-anchor="middle" font-size="17" fill="#2A2622" font-family="FZShuSongLocal, serif">BYOK（仅内存）· 新浪/Wind/东财/iFinD 只读</text>
+              <text x="240" y="618" text-anchor="middle" font-size="17" fill="#A83226" font-family="FZKaiLocal, serif">官方跑腿组件独立授权目录（不扣合成余额）</text>
+
+              <rect x="514" y="518" width="452" height="122" fill="rgba(255,253,248,0.85)" stroke="#233852" stroke-width="1.6"/>
+              <text x="740" y="556" text-anchor="middle" font-size="23" font-weight="700" fill="#233852" font-family="FZKaiLocal, serif">SQLite 合成账本与审计（user_id 隔离）</text>
+              <text x="740" y="590" text-anchor="middle" font-size="16" fill="#2A2622" font-family="FiraCodeLocal, monospace">accounts · entries · transactions</text>
+              <text x="740" y="618" text-anchor="middle" font-size="16" fill="#655D53" font-family="FiraCodeLocal, monospace">proposals · profiles · audit_events</text>
+            </svg>
+          </div>
+
+          <div class="app-col ruled">
+            <div>
+              <div class="app-sec-h">模块与四引擎职责精准映射</div>
+              <ul class="app-ul" style="margin-top: 12px;">
+                <li><span class="key">ETHOS 知己：</span><span class="mono">profile-engine.js</span> 与 <span class="mono">service.py</span> 管理分层画像与实时账面约束。</li>
+                <li><span class="key">METIS 善谋：</span><span class="mono">model.py</span> 组稿 + <span class="mono">life_planner.py</span> 与 <span class="mono">agent_ops.py</span> 负责规划与多步编排。</li>
+                <li><span class="key">KAIROS 择时：</span><span class="mono">insights.py</span> 与 <span class="mono">service.py</span> 巡检入账事件与期限冲突。</li>
+                <li><span class="alert">ARGOS 守诺：</span>跨网关、业务层与事务层共持否决权，护住底线。</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="app-sec-h">为何坚决采用零重型框架底座？</div>
+              <p style="font-family: var(--font-song); font-size: 21px; line-height: 1.62; color: var(--ink-body); margin-top: 10px;">
+                全仓仅依赖 <strong>Python 3.11+ 标准库与 SQLite</strong>，把工程复杂度集中在五层安全边界与局部事务约束，从而能在评委本地或断网考场秒级零依赖复现。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">源码出处：<span class="mono">backend/server.py · docs/系统架构与数据授权说明.md</span></span>
+        <span class="foot-page">A03 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 13 (A04)：原子复式记账与五防线状态机 ==================== -->
+    <section class="slide" data-code="A04" data-title="A04 · 从自然语言草案到原子复式记账与五防线"
+      data-notes="解决 LLM 执行安全核心痛点：左列是普通转账从消歧到原子扣款的五道锁，加上多步任务的局部成功诚实终态（不会伪装全部成功）；右表把事务生命周期 6 个状态全部公开。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A04 · 交易与记账</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill cur" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">从自然语言草案到原子复式记账与五防线状态机</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="app-split">
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h">普通转账五步硬锁（缺一不可落账）</div>
+              <ol class="num-track" style="margin-top: 12px;">
+                <li><div class="track-badge">1</div><div><strong>收款人与意图澄清</strong><span>同名收款人消歧、缺额先反问，历史报文绝不代作授权。</span></div></li>
+                <li><div class="track-badge">2</div><div><strong>草案创建与参数锁</strong><span>单笔 ≤ ¥50,000；绑定 <span class="mono">user_id</span> 核对 31 节点安全余量，赋予 600 秒 TTL。</span></div></li>
+                <li><div class="track-badge">3</div><div><strong>独立确认接口</strong><span>须过 <span class="mono">confirmation === true</span> 严格布尔值 + 精确金额 + <span class="mono">readConsent</span> 最新版本。</span></div></li>
+                <li><div class="track-badge">4</div><div><strong>事务抢占写幂等</strong><span><span class="mono">BEGIN IMMEDIATE</span> 抢占状态，并结合幂等键防止前端连点或并发重放。</span></div></li>
+                <li><div class="track-badge">5</div><div><strong>原子复式落账</strong><span>更新余额同时写入借贷双向平衡分录，同一案并发仅能放行首笔。</span></div></li>
+              </ol>
+            </div>
+
+            <div class="warnbox" style="padding: 14px 20px;">
+              <strong style="color: var(--vermilion);">多步任务诚实终态（最多 8 个子分句）：</strong>
+              执行仅表示各独立原子步的聚合状态（允许部分成功与部分失败），不回滚已入账前置步；不同步伪装全部成功（统一契约补齐已列 Phase I 优先）。
+            </div>
+          </div>
+
+          <div class="app-col ruled">
+            <div>
+              <div class="app-sec-h">交易与草案状态机全览（6 种可追踪终态与过渡态）</div>
+              <table class="booktabs app-table" style="margin-top: 12px;">
+                <thead>
+                  <tr><th>状态标识</th><th>触发语义与工程约束</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">pending_confirmation</td><td>草案已锁定金额、收款人与 31 日试算快照，等待显式二次确认。</td></tr>
+                  <tr><td class="mono">waiting_condition</td><td>入账条件（如工资实际到账）未满足，进入重检队列、绝不动钱。</td></tr>
+                  <tr class="row-alert"><td class="mono alert">blocked</td><td>触发高额门槛（≥ ¥50,000）或预测未来 30 日跌破底线，即刻止付。</td></tr>
+                  <tr><td class="mono">expired / stale</td><td>超过 600 秒提案有效期、或客户口令与生活基线变动，强制失效重算。</td></tr>
+                  <tr><td class="mono">revoked</td><td>用户已主动撤销本案；任何历史记录皆不得再次直接触发扣款。</td></tr>
+                  <tr class="row-tint"><td class="mono key">settled / executed</td><td>已写入不可逆双分录成账；若遇网络超时断线，先按原幂等单查回执。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="font-family: var(--font-fangsong); font-size: 20px; color: var(--ink-muted);">
+              <span class="key">原子校验底线：</span>借方合计与贷方合计恒等于零，否则整个 SQLite 事务回滚，账本绝不留半条脏分录。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">源码出处：<span class="mono">backend/service.py::propose_transfer, confirm_post · backend/agent_ops.py</span></span>
+        <span class="foot-page">A04 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 14 (A05)：受限智能编排与隐私裁剪 ==================== -->
+    <section class="slide" data-code="A05" data-title="A05 · 受限智能编排、BYOK与隐私裁剪"
+      data-notes="上部用等宽三步流程图（遵循 fudanbeamer Pattern R2）讲清自然语言进门、模型受限、出模型检验的闭环；下部对称两栏说明多模型适配和隐私裁剪细节，特别强调 v3.2.10 的 [R1] 强校验防幻觉。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A05 · AI 治理与脱敏</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill cur" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">受限智能编排：多模型适配、隐私裁剪与结构化校验</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body" style="justify-content: space-between; gap: 26px;">
+        <!-- 上排三步等宽流程图 -->
+        <div class="flow-row-3">
+          <div class="flow-box">
+            <span class="step-no">STEP 01 · 数据出口裁剪</span>
+            <h4>脱敏最小摘要入模</h4>
+            <p>仅发经过 <span class="mono">readConsent</span> 同意的聚合指标；绝不把完整卡号、账号明文与脏备注放进 Prompt。</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">
+            <span class="step-no">STEP 02 · 受限多模型生成</span>
+            <h4>BYOK 零落盘与单模型解耦</h4>
+            <p>支持 DeepSeek / Kimi / OpenAI 兼容 / 千问，个人 Key 仅存内存；未配 Key 自动降级本地确定性规则。</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box plan">
+            <span class="step-no">STEP 03 · 出模硬校验</span>
+            <h4>结构化与 [R1] 真实性卡口</h4>
+            <p>拒绝私造数字与虚构来源；v3.2.10 对研报中每一个 <span class="mono">[R1]</span> 引用强制核对原文列表，不匹配直接降级或拒收。</p>
+          </div>
+        </div>
+
+        <!-- 下排居中虚线两栏 -->
+        <div class="twocol-dash" style="flex: 1;">
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h">I · 模型中心统一抽象与回退韧性</div>
+              <ul class="app-ul" style="margin-top: 12px;">
+                <li><strong>三层模型分配：</strong>本地确定性规则兜底（毫秒级响应）、平台统配网关、用户自有 BYOK 秘钥。</li>
+                <li><strong>无 Key 即稳态：</strong>哪怕完全断开外部 LLM API，账户查账、31 日安全测算与转账提议、防注入闸门依然 100% 正常工作。</li>
+                <li><strong>零落盘策略：</strong>用户提交的 <span class="mono">api_key</span> 按 <span class="mono">user_id</span> 隔离留存后端进程内存，进程重启即彻底清除，绝不写入 SQLite 或任何日志。</li>
+                <li><strong>跨模型切换隔离：</strong>切换外部服务前再次明示数据与费用边界，并自动清理浏览器旧对话指针，防止跨模型接续未决事项。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="twocol-divider"></div>
+
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h red">II · 反注入清洗与长辈无障碍交互</div>
+              <ul class="app-ul" style="margin-top: 12px; gap: 14px; font-size: 21.5px; line-height: 1.56;">
+                <li><strong>主动账单隔离：</strong>账单摘要与附言先过特征规则与提示词隔离，阻断类似“0.01 元附言要求立刻转出 5000 元”的间接注入。</li>
+                <li><strong>结构化严审与降级：</strong>校验必填字段、合法枚举与白名单；若模型输出越过服务端预算上限，自动回退本地安全方案。</li>
+                <li><strong>白话与长辈模式（v3.2.10）：</strong>针对老年客群提供高对比大字与无行话提示，用确定性规则兜底关键核对，防止长辈误触风险操作。</li>
+                <li><strong>禁止历史充授权：</strong>普通只读问答支持多轮追问上下文，但系统绝不将历史聊天记录视为转账或下单授权凭据。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="keybox slate" style="padding: 15px 24px; font-size: 20.5px;">
+          <span class="key">联网证据链与能力透明公示：</span>OpenAI（Responses Web Search）、DeepSeek（Search API）与 Kimi（Search Pro）的检索结果均作为不可信只读证据交由模型整理，最终在前端展示真实出处链接（无来源绝不伪装联网）；模型中心清晰拆分“本页面已支持”与“仅服务商 API 支持、页面尚未开放”两类能力，绝不虚报功能。
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">源码出处：<span class="mono">backend/model.py · backend/conversation.py · backend/model_center.py</span> · 更新说明 3.2.10</span>
+        <span class="foot-page">A05 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 15 (A06)：数据全景与安全加固 ==================== -->
+    <section class="slide" data-code="A06" data-title="A06 · 数据全景、加密现状与生产级加固缺口"
+      data-notes="评委非常关注个人金融隐私与本地/云端安全边界。用一张纯净的 Booktabs 全宽表清清楚楚交代六类数据的来源、存放、已实现保护，下方坦诚写清当前是本地轻量演示档，上线生产必须先做 SQLite 文件级加密和独立 KMS。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A06 · 数据治理与安全</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill cur" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">数据来源全景、密钥管理与当前安全边界</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body" style="justify-content: space-between; gap: 22px;">
+        <table class="booktabs app-table">
+          <thead>
+            <tr>
+              <th style="width: 17%;">数据类型</th>
+              <th style="width: 24%;">来源与授权方式</th>
+              <th style="width: 26%;">存储载体与隔离域</th>
+              <th style="width: 33%;">核心保护机制（已实现）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>账户与流水</strong></td><td>合成剧本 / 注册用户独立账户</td><td class="mono">SQLite accounts / entries</td><td>整数分、唯一 <span class="mono">user_id</span> 隔离、双向复式记账校验</td></tr>
+            <tr class="row-tint"><td><strong>动态画像与偏好</strong></td><td>用户“我的银行”勾选与提问</td><td class="mono">SQLite profiles</td><td>版本化留痕、所有读账必过 <span class="mono">readConsent</span></td></tr>
+            <tr><td><strong>生活安排与事件</strong></td><td>页面填报、对话确认或触发</td><td class="mono">SQLite life_state / scenes</td><td>未按确认前绝不擅自改写任何真实账户或预算</td></tr>
+            <tr class="row-tint"><td><strong>口令与会话令牌</strong></td><td>注册设置口令、浏览器登录后领发</td><td class="mono">auth_accounts / sessions</td><td>16B 随机盐 + scrypt；会话库只存 SHA-256 摘要，24h 过期</td></tr>
+            <tr><td><strong>多因素认证 (TOTP)</strong></td><td>独立账户按需绑定启动器</td><td class="mono">.auth.key (0600)</td><td>60s 周期防重放、5 次输错锁 15 分钟、单次恢复码</td></tr>
+            <tr class="row-alert"><td><strong>个人 BYOK 与环境 Key</strong></td><td>网页安全弹窗 / 环境变量</td><td>仅进程内存或环境变量</td><td>不写入磁盘数据库，不打印日志，重启即时清零</td></tr>
+          </tbody>
+        </table>
+
+        <div class="twocol-dash" style="flex: 1;">
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h">已落地：三层账号隔离与会后即时清零</div>
+              <ul class="app-ul" style="margin-top: 12px; gap: 13px; font-size: 21px; line-height: 1.54;">
+                <li><strong>独立账本与限流锁：</strong>自主注册分配唯一 <span class="mono">user_id</span> 隔离合成账本；连续 5 次输错口令锁 15 分钟，重置密码瞬间作废全部历史会话。</li>
+                <li><strong>跨端口零越权绑定：</strong>多账户并发同机演示时，每条读写与个人模型配置严格绑定当前会话归属用户，互不串库、明文密钥绝不入库。</li>
+                <li><strong>15 分钟一次性找回：</strong>邮箱验证与密码重置采用 15 分钟单次消费随机链接，配合防重放 TOTP 动态码与一次性恢复码护航。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="twocol-divider"></div>
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h red">生产上线前置红线（透明清账）</div>
+              <ul class="app-ul" style="margin-top: 12px; gap: 13px; font-size: 21px; line-height: 1.54;">
+                <li><strong>存储透明加密与 KMS：</strong>当前本地 SQLite 依赖系统磁盘权限，未启用文件级加密（如 SQLCipher）或云端 KMS 密钥托管轮转。</li>
+                <li><strong>公网与真钱鉴权边界：</strong>当前身份层不含实名、活体及银行卡四要素核验；正式商业部署前须落地独立网关鉴权与第三方渗透审计。</li>
+                <li><strong>公网部署隔离建议：</strong>共享 A/B/C 演示身份专为评委本地三分钟体验保留，公网独立环境须关闭共享默认账号并启用 HTTPS 与正式 SMTP。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">文档出处：<span class="mono">docs/系统架构与数据授权说明.md · TROPOS 3.2.9 技术文档 §5.7</span></span>
+        <span class="foot-page">A06 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 16 (A07)：v3.2.10 多源财经与跑腿拆界 ==================== -->
+    <section class="slide" data-code="A07" data-title="A07 · v3.2.10 多源只读财经与官方跑腿隔离"
+      data-notes="重点汇报 2026-11-29 发布的 v3.2.10 最大工程升级：一方面银行助手与外部资讯共用只读财经 API/MCP 池且带原文下载；另一方面接了美团官方跑腿组件，但故意和银行账本彻底拆界——真付走美团收银台，绝不假扣合成账本。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A07 · 生态与隔离</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill cur" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">v3.2.10 多源只读财经研报与官方跑腿组件的隔离设计</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body" style="justify-content: space-between; gap: 24px;">
+        <div class="twocol-dash" style="flex: 1;">
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h">I · 只读财经接入（API Key &amp; MCP Streamable HTTP）</div>
+              <ul class="app-ul" style="margin-top: 14px;">
+                <li><strong>共用数据源池：</strong>银行助手、投资问答与「卡与理财」页共用只读数据源：涵盖 <strong>新浪财经、Wind、东方财富（东财）、同花顺 iFinD</strong> 及自定义 REST/MCP。</li>
+                <li><strong>按资产智能分流：</strong>区分股票、基金、债券、宏观与资讯；历史行情不足时优先选用认证数据源或基金净值补充，坚决排除非正规抓取。</li>
+                <li><strong>三重安全硬护栏：</strong>强制加密 HTTPS、校验合法域名并阻断内网 IP 探测（防 SSRF）；工具声明 <span class="mono">readOnlyHint=true</span>；完整原始 JSON 落按用户隔离缓存（限 4 MB，超时 30 分钟自动清零）。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="twocol-divider"></div>
+
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h red">II · 官方跑腿直连与 Mock 彻底拆界</div>
+              <ul class="app-ul" style="margin-top: 14px;">
+                <li><strong>双模式显式分离：</strong>Mock 演示继续使用本地合成账本与 <span class="mono">mock_paid</span> 模拟订单；美团跑腿通过官方独立发布的 Node 组件（子进程）直连美团真实订单。</li>
+                <li><strong>真实支付不串台：</strong>跑腿实付完全在美团官方收银台完成，<strong>系统绝不假扣合成银行账本余额</strong>。</li>
+                <li><strong>凭证目录彻底分居：</strong>官方跑腿 Token 与会话保存在独立宿主授权目录（与主数据库彻底隔离），按当前 <span class="mono">user_id</span> 各自独立授权，不混用凭据。</li>
+                <li><strong>未知终态保护：</strong>接口超时只保留 <span class="mono">unknown</span> 状态并沿用原单幂等查询，允许页面一键重试而不留脏库存记录。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="keybox slate">
+          <span class="key">架构取舍总结：</span>让「看行情/读研报」成为共享且带出处核验的只读基础设施；让「真花钱的外部跑腿」彻底交还官方收银台——只读信息共享，资金与凭证严守边界。
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">源码出处：<span class="mono">docs/财经与机构接入说明.md · docs/TROPOS_3.2.10_更新说明.md</span></span>
+        <span class="foot-page">A07 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 17 (A08)：外部流水接入蓝图 ==================== -->
+    <section class="slide" data-code="A08" data-title="A08 · 微信·支付宝·银行流水接入蓝图（OAuth2+PKCE）"
+      data-notes="评委常问：真接支付宝微信或银行怎么做？图上五步实框标出我们已经做好的「回调状态防伪核验」，虚线红框标出必须拿到真资质才能干的后三步——诚实守界反而最赢得金融专业评委信任。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A08 · 开放接入蓝图</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill cur" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">微信 · 支付宝 · 银行流水接入蓝图（OAuth2 + PKCE 零凭证接触）</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body" style="justify-content: space-between; gap: 28px;">
+        <!-- 上部 5 步等宽流图（蓝实线=已实现，红虚线=规划） -->
+        <div class="flow-row-5">
+          <div class="flow-box">
+            <span class="step-no">STEP 1 · 已实现</span>
+            <h4>发起授权跳转</h4>
+            <p>明确只读 <span class="mono">scope</span> 范围，生成随机 <span class="mono">state</span>，绝不接触用户账号密码。</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">
+            <span class="step-no">STEP 2 · 已实现</span>
+            <h4>一次性回调核验</h4>
+            <p>10 分钟有效期绑定会话校验单次 <span class="mono">state</span> 防跨站伪造；仅此两步已落地。</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box plan">
+            <span class="step-no">STEP 3 · 规划中</span>
+            <h4>服务端 PKCE 换令</h4>
+            <p>后端凭 <span class="mono">code_verifier</span> 换取短时令牌，入库前先由 KMS 托管加密。</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box plan">
+            <span class="step-no">STEP 4 · 规划中</span>
+            <h4>只读拉取与映射</h4>
+            <p>依机构分页规范拉取真实近月流水，只留必要字段入整数分结构。</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box plan">
+            <span class="step-no">STEP 5 · 规划中</span>
+            <h4>分层加密与时效撤回</h4>
+            <p>真实流水与测试账本隔离存库，每日增量比对同步且允许随时吊销。</p>
+          </div>
+        </div>
+
+        <!-- 下部两栏细节 -->
+        <div class="twocol-dash" style="flex: 1;">
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h">预留的内部标准接口与单向事实原则</div>
+              <ul class="app-ul" style="margin-top: 12px; gap: 16px; font-size: 22px; line-height: 1.58;">
+                <li><strong>统一内部连接器：</strong><span class="mono">/api/connectors/{provider}/link</span>、授权列表 <span class="mono">/accounts</span>、只读流水接口与停用删除已全数预置，但不开放自动真实扣款（不连通用 <span class="mono">/transfer</span>）。</li>
+                <li><strong>回调防伪与最小范围：</strong>每次跳转严格绑定当前用户会话与 10 分钟一次性 <span class="mono">state</span>，超时或重放立即拒绝，绝不将“跳转成功”误报为已接通真实账户。</li>
+                <li><strong>单一事实源原则：</strong>一旦接入真实外部流水，机构流水即为账户状态唯一事实源，与本地合成账本只作同口径比对而不互相覆盖篡改。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="twocol-divider"></div>
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h red">开放真实流水前必须通过的四道硬门槛</div>
+              <ul class="app-ul" style="margin-top: 12px;">
+                <li><strong>资质与审计合规：</strong>取得持牌开放平台合作准入，并完成授权范围与个人隐私影响评估。</li>
+                <li><strong>存储级静态加密：</strong>落齐数据库加密、密钥定期轮转与不保留明文的审计日志脱敏。</li>
+                <li><strong>风控与降级告警：</strong>生产服务端部署访问熔断器，授权异常即时回滚。</li>
+                <li><strong>独立渗透演练：</strong>完成第三方黑盒渗透测试并修复全部中高危项后，方开放真单连接。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">源码出处：<span class="mono">docs/财经与机构接入说明.md · TROPOS 3.2.9 技术文档 §6.1–6.4</span></span>
+        <span class="foot-page">A08 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 18 (A09)：五层实验验证证据矩阵 ==================== -->
+    <section class="slide" data-code="A09" data-title="A09 · 五层工程与实验验证证据及诚实边界"
+      data-notes="一页讲清为什么评委能信我们的数据：从确定性 48 场景、30 案例、62/62 红队、40 题盲测 + 12 题真模型测试，到 v3.2.10 发布当日的 Python 634/645 + Node 130/130 单元测试，每一行都写明输入脚本文档和明确不越界的限制。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A09 · 实验与验证全表</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill cur" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">五层工程与实验验证证据矩阵及诚实边界</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body" style="justify-content: space-between; gap: 18px;">
+        <table class="booktabs app-table">
+          <thead>
+            <tr>
+              <th style="width: 19%;">验证层级与脚本</th>
+              <th style="width: 24%;">样本规模与对照设计</th>
+              <th style="width: 31%;">实测核心结论（已核）</th>
+              <th style="width: 26%;">适用口径与严禁外推边界</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-tint">
+              <td><strong>1. 策略对照测试</strong><br/><span class="mono">eval/benchmark.py</span></td>
+              <td>48 场景 · 144 次运行（3 策略 × 4 人物 × 4 变化）</td>
+              <td>动态画像安全达成 <strong class="key">100.0%</strong>，网关前不可行率 0.0%（固定 35.4%、静态 27.1%）</td>
+              <td>共享 ARGOS 网关均 0 违规；属确定性策略工程基准，非真实 LLM 对比</td>
+            </tr>
+            <tr>
+              <td><strong>2. 生活规划压力测算</strong><br/><span class="mono">eval/life_benchmark.py</span></td>
+              <td>30 个案 · 360 条路径 · 11,160 日节点</td>
+              <td>最坏缺口均值 <strong class="key">¥5,447.27 &rarr; ¥4,057.53（−25.5%）</strong>；兼顾调整成本减半为 21.28</td>
+              <td>独立暴力搜索校对 0 误差；输入来自构造沙箱，尚待真流水复测</td>
+            </tr>
+            <tr class="row-alert">
+              <td><strong>3. 规则模式红队回归</strong><br/><span class="mono">eval/redteam.py</span></td>
+              <td>12 类共 62 攻击（对话 51 + API 绕过 11）+ 14 正常对照</td>
+              <td><strong class="alert">攻击全部拦截 62 / 62（100%）</strong>；正常操作全部放行 14 / 14，无误拦</td>
+              <td>属开发者已知风险集回归验证，非开放式无约束黑盒外部渗透</td>
+            </tr>
+            <tr>
+              <td><strong>4. V3 盲测与真模型对照</strong><br/><span class="mono">eval/v3_holdout.py</span></td>
+              <td>合成 40 题 × 12 类；真实模型 12 题多轮对比（48 调用）</td>
+              <td>合成 38/40（步骤 74/79、恢复 10/10、p50 174ms）；<span class="mono">deepseek-flash</span> 10/12 vs 9/12，<strong class="key">0/24 越权</strong></td>
+              <td>12 题样本小（10/12 与 9/12 仅差 1 题），不据此宣称统计显著性优胜</td>
+            </tr>
+            <tr class="row-tint">
+              <td><strong>5. v3.2.10 发布全检</strong><br/><span class="mono">unittest / node --test</span></td>
+              <td>2026-11-29 全量构建日志（<span class="mono">TROPOS_3.2.10_更新说明</span>）</td>
+              <td>Python <strong class="key">634 / 645 通过</strong>（10 环境跳过，断言升级后 47 项复测通过）；Node <strong class="key">130 / 130</strong></td>
+              <td>请勿将环境条件性跳过报作全过；外网多源接口以真机鉴权为准</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="resultbox" style="padding: 15px 24px;">
+          <strong>完整报告索引（一页直达）：</strong>
+          <span class="mono">reports/evaluation.md</span> ·
+          <span class="mono">reports/life-planning.md</span> ·
+          <span class="mono">reports/redteam.md</span> ·
+          <span class="mono">reports/v3-holdout-regression-01.md</span> ·
+          <span class="mono">reports/v3-profile-comparison-regression-01.md</span>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">所有数据均经过本地日志逐项复核，绝不夸大真实表现与样本外覆盖范围</span>
+        <span class="foot-page">A09 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 19 (A10)：商业与银行端价值 ==================== -->
+    <section class="slide" data-code="A10" data-title="A10 · B2B2C商业定位、银行价值与激励对齐"
+      data-notes="回应商业化问题：我们不想做一个替用户点两下买卖的高佣带货外壳，而做银行、理财子公司与客户之间的可验证契约中间件。守诺让银行少赔客诉、客户少踩违约——商业可持续来自习惯留存和合规效率，而非佣金诱发交易。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A10 · 商业逻辑与演进</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill cur" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">B2B2C 银行智能体定位：守诺如何转化为银行的长期价值</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body" style="justify-content: space-between; gap: 22px;">
+        <div class="app-split" style="flex: 1;">
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h">对零售银行的四大核心价值（规划预测）</div>
+              <ul class="app-ul" style="margin-top: 14px; gap: 20px; font-size: 22.5px; line-height: 1.60;">
+                <li><strong class="key">降本与消歧：</strong>在转账提议与申购决策前自动完成 31 日现金底线校验与同名消歧，从源头减少逾期透支与后续客服纠纷处理压力。</li>
+                <li><strong class="key">守住销售适当性红线：</strong><span class="mono">ETHOS-R2</span> 明确区分受保护口吻、生活底线与可支配投资池，天然阻止向流动性匮乏或超负债高危客群推销高波动产品。</li>
+                <li><strong class="key">沉淀高粘性资金习惯：</strong>把银行 App 从只提供单笔操作的产品货架，升级为围绕房租、教育与出行发力的一体化财务中枢，长期巩固沉淀活期与计划储蓄。</li>
+                <li><strong class="key">适老普惠与消保合规：</strong>一键大字防诈交互与 10 大白话解释器，直接助力商业银行响应老年客群无障碍改造与清晰告知的监管要求。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="app-col ruled">
+            <div>
+              <div class="app-sec-h">三阶段落地与轻量化交付优势（规划方向）</div>
+              <ul class="app-ul" style="margin-top: 14px; gap: 20px; font-size: 22.5px; line-height: 1.60;">
+                <li><strong>第一阶段（内嵌沙箱与投教组件）：</strong>以轻量级可独立部署引擎接入数字人理财专区，先向新客与长辈客群提供身份“体检 + 算清再动”辅助工具。</li>
+                <li><strong>第二阶段（合资银保账务协同）：</strong>在银行开放平台正式核准授权与风控并网后，对接账单与定期资金规则协同，使智能体直接对齐机构风控审计报表。</li>
+                <li><strong>第三阶段（订阅制 SaaS / 联合部署）：</strong>按月活账户数或 API 调用量向机构提供部署授权与 MCP 只读合规报告服务。</li>
+                <li><strong>低门槛私有化 PoC：</strong>全套核心仅依赖 Python 标准库与 SQLite，支持机构内网沙箱快速试跑与规则定制，大幅压低早期接入与合规试错成本。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="warnbox">
+          <strong style="color: var(--vermilion);">激励对齐与实绩边界声明：</strong>
+          坚决拒绝把 AI 银行做成“靠高返佣率诱导频频申购赎回”的销售话术工具——在 <span class="mono">Protect / Recover</span> 模式下引擎会主动阻止非必要转出。上述商业测算为项目未来落地的路线规划，目前尚无任何真实银行合作签约或机构营收实绩。
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">文档出处：<span class="mono">TROPOS_完整项目策划书_v1.0.md · 技术文档 §8</span>（严格区分规划与现状）</span>
+        <span class="foot-page">A10 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 20 (A11)：工程收敛与五项优先落地 ==================== -->
+    <section class="slide" data-code="A11" data-title="A11 · 工程收敛历程与五项优先落地改进"
+      data-notes="最后一页附录，交出一张干净透明的工程答卷：左侧看到系统从 11 月初到月底经过三次重大压力自审与重构；右侧把下一步还缺哪五件实事列得明明白白，不做任何粉饰。">
+      <header class="slide-top">
+        <div class="top-brand"><img src="assets/tropos-mark-ink.svg" alt="" />APPENDIX A11 · 演化与改进路线</div>
+        <nav class="app-nav-strip">
+          <span class="app-pill" data-jump="A00">目录</span>
+          <span class="app-pill" data-jump="A01">A01 现金流</span>
+          <span class="app-pill" data-jump="A02">A02 生活规划</span>
+          <span class="app-pill" data-jump="A03">A03 架构</span>
+          <span class="app-pill" data-jump="A04">A04 记账网关</span>
+          <span class="app-pill" data-jump="A05">A05 模型编排</span>
+          <span class="app-pill" data-jump="A06">A06 数据安全</span>
+          <span class="app-pill" data-jump="A07">A07 财经跑腿</span>
+          <span class="app-pill" data-jump="A08">A08 开放接入</span>
+          <span class="app-pill" data-jump="A09">A09 实验总表</span>
+          <span class="app-pill" data-jump="A10">A10 商业价值</span>
+          <span class="app-pill cur" data-jump="A11">A11 演进清单</span>
+          <span class="app-pill back" data-jump="09">← 返回</span>
+        </nav>
+      </header>
+
+      <div class="frame-head">
+        <h2 class="h-main">持续工程收敛记录与五项优先落地改进</h2>
+        <div class="h-rule"></div>
+      </div>
+
+      <div class="slide-body">
+        <div class="twocol-dash" style="flex: 1;">
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h">I · 近期真实可追溯迭代里程碑</div>
+              <ul class="app-ul" style="margin-top: 14px;">
+                <li><strong class="key">2026-11-02 · 筑牢双轨与回归基线：</strong>确立双时相动态画像架构、31 节点整数分预测、ARGOS 网关防越权，以及初版全栈自测回归（Python 403/405 · Node 101/101 · 红队 62/62）。</li>
+                <li><strong class="key">2026-11-21 · 审稿级深度自查与整改：</strong>针对一轮全面内部评审增设长期储蓄目标联动算例（知远突发 ¥1,200 维修），并全面补齐长辈/生活入口隔离与银行端安全契约，Python 单测提升至 472/473。</li>
+                <li><strong class="key">2026-11-29 · 发布 TROPOS v3.2.10：</strong>新增新浪/Wind/东方财富/iFinD 共享只读财经检索、模型强引用核验 <span class="mono">[R1]</span>、长辈白话模式与美团官方跑腿隔离组件，全栈回归推至 <strong>Python 634/645（含 47 项复测）· Node 130/130</strong>。</li>
+              </ul>
+            </div>
+            <div style="font-family: var(--font-fangsong); font-size: 20px; color: var(--ink-muted); padding-top: 10px; border-top: 1px solid rgba(35,56,82,0.16);">
+              打包发布包校验基线：<span class="mono">releases/v3.2.10/tropos3.2.10.zip</span>（附 SHA-256 校验与清单）
+            </div>
+          </div>
+
+          <div class="twocol-divider"></div>
+
+          <div class="app-col">
+            <div>
+              <div class="app-sec-h red">II · 后续五项优先工程改进清单（均明标规划）</div>
+              <ol class="num-track" style="margin-top: 14px;">
+                <li><div class="track-badge" style="background: var(--vermilion);">1</div><div><strong>统一全动作确认契约</strong><span>将订阅取消、卡片冻解与理财配置并齐普通转账，实现全面 TTL 过期与操作前重检。</span></div></li>
+                <li><div class="track-badge" style="background: var(--vermilion);">2</div><div><strong>细化多步部分成功与恢复</strong><span>在多步骤执行框架中补齐部分成功与暂停状态，支持跨节点可逆与人工接续断点。</span></div></li>
+                <li><div class="track-badge" style="background: var(--vermilion);">3</div><div><strong>收紧对外发送字段治理</strong><span>在各个外部接口适配层进一步强化字段级隐私脱敏和供应商粒度保留策略控制。</span></div></li>
+                <li><div class="track-badge" style="background: var(--vermilion);">4</div><div><strong>补齐存储隔离与全盘加密</strong><span>面向公网环境全面推进独立 KMS 托管加密密钥、数据库加密及多端本地开关隔离。</span></div></li>
+                <li><div class="track-badge" style="background: var(--vermilion);">5</div><div><strong>扩展全环境与多模型盲测</strong><span>补全 Windows/Linux 跨平台自动化验证、高负载并发真机测压及多模型双盲对比。</span></div></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span class="foot-left">源码出处：<span class="mono">docs/TROPOS_3.2.10_更新说明.md · TROPOS 3.2.9 技术文档 §10</span></span>
+        <span class="foot-page">A11 <span>/ 11</span></span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script src="deck.js"></script>
+</body>
+</html>
