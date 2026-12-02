@@ -1,0 +1,11 @@
+{
+  "version": "3.2.11",
+  "sourceCommit": "22b26428fa9714e7a17e7aac3662139e5503885b",
+  "files": 247,
+  "zipBytes": 2859080,
+  "sha256": "1ea4d320d4a984861d7d07fad080f6e9d4c55cd01fc7424eea03a996142d2fe8",
+  "zipCRC": "passed",
+  "manifestHashes": "passed",
+  "sourceCommitContent": "passed (line endings normalized)",
+  "privatePaths": "excluded"
+}

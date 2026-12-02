@@ -945,7 +945,7 @@ async function ask(text) {
   if (!text || state.chatBusy || state.operationBusy) return;
   if(!S().completed||!S().profile.readConsent){state.afterProfileQuestion=text;window.TroposProfileUI?.openLogin();return;}
   if (state.view !== 'console') showView('console');
-  state.chatBusy = true;
+  state.chatBusy = true;updateAssistantAnswerMode();
   $('#composer button').disabled = true;
   addUser(text);
   log('USER', '你说', text);
@@ -965,7 +965,7 @@ async function ask(text) {
   $('.slot', el).innerHTML = r.html;
   scrollChat();
   r.after?.();
-  state.chatBusy = false;
+  state.chatBusy = false;updateAssistantAnswerMode();
   $('#composer button').disabled = false;
   if(state.serverMode)window.TroposActions?.refresh();
 }
@@ -1652,6 +1652,7 @@ function setGuard(on) {
 }
 
 function renderAll() {
+  updateAssistantAnswerMode();
   // 视觉主题跟随当前账户；profile.style 是文案呈现偏好（见 TONE），不应改变账户主题。
   document.body.dataset.persona = state.persona;
   $('#auditCount').textContent=state.log.length;
@@ -1731,10 +1732,33 @@ async function refreshServerProposals(){
     root.innerHTML=result.proposals.length?result.proposals.map(proposal=>{cacheServerProposal(proposal);return serverProposalHTML(proposal,proposal.checks||[]);}).join(''):'<p class="fine">当前账户还没有转账方案。先填写收款人与金额，检查后再决定是否确认。</p>';
   }catch(error){if(sequence===proposalReadSequence&&persona===state.persona)root.innerHTML=`<p class="warn-t">${esc(error.message)}</p><p class="fine">暂时没有取回方案，不表示原交易失败。请恢复连接后刷新并查询原凭证，避免重复转账。</p>`;}
 }
+function webResearchText(value){
+  let text=String(value??'');
+  const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',hellip:'…',mdash:'—',ndash:'–',ldquo:'“',rdquo:'”',lsquo:'‘',rsquo:'’'};
+  for(let pass=0;pass<2;pass++)text=text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi,(match,key)=>{
+    if(key[0]!=='#')return entities[key.toLowerCase()]??match;
+    const code=key[1].toLowerCase()==='x'?parseInt(key.slice(2),16):parseInt(key.slice(1),10);
+    return code>0&&code<=0x10ffff&&!(code>=0xd800&&code<=0xdfff)?String.fromCodePoint(code):' ';
+  });
+  return text.replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ')
+    .replace(/<!--([\s\S]*?)-->/g,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+}
 function webResearchHTML(research){
   if(research?.status==='ok'){
-    const sources=(research.sources||[]).map(source=>`<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(source.id)} · ${esc(source.title)}</b><span>${esc(source.source)}</span></a><p>${esc(source.snippet||'打开来源查看详情。')}</p></li>`).join('');
-    return `<section class="advice-research"><div class="advice-research-head"><div><span class="pill info">实时网页检索</span><b>${esc(research.provider)}</b></div><small>${esc(research.searchedAt||'')}</small></div><p class="fine">${esc(research.notice)}</p><ul>${sources}</ul></section>`;
+    const rows=Array.isArray(research.sources)?research.sources.filter(source=>source&&typeof source==='object'):[];
+    const cards=rows.map((source,index)=>{
+      let url=null;try{const parsed=new URL(source.url);if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password)url=parsed;}catch(_){}
+      const title=webResearchText(source.title)||'网页来源 '+(index+1);
+      const snippet=webResearchText(source.snippet)||'暂无摘要，可打开原文查看详情。';
+      const chars=Array.from(snippet),long=chars.length>180,preview=long?chars.slice(0,180).join('')+'…':snippet;
+      const id=webResearchText(source.id)||'R'+(index+1);
+      const origin=webResearchText(source.source)||url?.hostname||'网页来源';
+      const headline=url?`<a class="web-source-title" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(title)} <span aria-hidden="true">↗</span></a>`:`<b class="web-source-title">${esc(title)}</b>`;
+      return `<li class="web-source-card"><div class="web-source-heading"><span class="web-source-index">${esc(id)}</span>${headline}</div><div class="web-source-meta"><span>${esc(origin)}</span>${url&&origin!==url.hostname?`<span>${esc(url.hostname)}</span>`:''}</div><p class="web-source-excerpt">${esc(preview)}</p>${long?`<details class="web-source-more"><summary>展开完整摘要</summary><p class="web-source-full">${esc(snippet)}</p></details>`:''}</li>`;
+    }).join('');
+    const date=new Date(research.searchedAt||''),validDate=Number.isFinite(date.getTime());
+    const timestamp=validDate?date.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'检索时间待确认';
+    return `<section class="advice-research web-research" aria-label="实时网页检索来源"><div class="web-research-header"><div><span class="pill info">实时网页检索</span><b>${esc(webResearchText(research.provider)||'网页来源')}</b><span class="web-research-count">${rows.length} 条来源</span></div><time ${validDate?`datetime="${esc(date.toISOString())}" title="北京时间"`:''}>${esc(timestamp)}</time></div>${research.notice?`<p class="web-research-notice">${esc(webResearchText(research.notice))}</p>`:''}<ol class="web-source-list">${cards||'<li class="web-source-card">本次未返回可展示的网页来源。</li>'}</ol></section>`;
   }
   if(research)return `<section class="advice-research unavailable"><b>本次未取得实时网页结果</b><p>${esc(research.message||'实时搜索暂不可用，未伪造网页结果。')}</p></section>`;
   return '';
@@ -1750,8 +1774,9 @@ function financialAdviceHTML(advice){
   }).join('');
   const warnings=(advice.warnings||[]).map(item=>`<li>${esc(item)}</li>`).join('');
   const researchHTML=webResearchHTML(advice.webResearch);
-  const narrative=advice.modelNarrative?`<section class="advice-narrative"><span class="pill info">模型完整建议</span><div>${esc(advice.modelNarrative).replace(/\n/g,'<br>')}</div></section>`:'';
-  return `<section class="financial-advice${advice.stale?' is-stale':''}"><div class="advice-head"><div><span class="pill">个性化生活方案</span><h3>${esc(advice.title)}</h3></div><div class="advice-budget"><small>建议预算</small><b>${typeof advice.recommendedBudget==='number'?money(advice.recommendedBudget):'待补充'}</b><span>服务端上限 ${money(advice.safeCap||0)}</span></div></div><p>${esc(advice.summary)}</p><p class="fine">预算依据：${esc(advice.budgetBasis)}</p>${narrative}${researchHTML}<ol>${steps}</ol><div class="advice-warning"><b>${advice.stale?'方案已过期':'使用前请确认'}</b><ul>${warnings}</ul></div><p class="advice-follow">${esc(advice.followUp)}</p><p class="fine">来源：${esc(advice.source)} · 只提供建议，未下单、未付款、未转账。</p></section>`;
+  const narrative=advice.modelNarrative?`<section class="advice-narrative"><span class="pill info">模型完整回答</span><div>${window.TroposMarketReport?window.TroposMarketReport.format(advice.modelNarrative):esc(advice.modelNarrative).replace(/\n/g,'<br>')}</div></section>`:'';
+  const planSteps=advice.nativeModelAnswer?`<details class="advice-server-plan"><summary>查看服务端预算参考与后续入口</summary><ol>${steps}</ol></details>`:`<ol>${steps}</ol>`;
+  return `<section class="financial-advice${advice.stale?' is-stale':''}"><div class="advice-head"><div><span class="pill">个性化生活方案</span><h3>${esc(advice.title)}</h3></div><div class="advice-budget"><small>${advice.nativeModelAnswer?'服务端参考预算':'建议预算'}</small><b>${typeof advice.recommendedBudget==='number'?money(advice.recommendedBudget):'待补充'}</b><span>服务端上限 ${money(advice.safeCap||0)}</span></div></div><p>${esc(advice.summary)}</p><p class="fine">预算依据：${esc(advice.budgetBasis)}</p>${narrative}${researchHTML}${planSteps}<div class="advice-warning"><b>${advice.stale?'方案已过期':'使用前请确认'}</b><ul>${warnings}</ul></div><p class="advice-follow">${esc(advice.followUp)}</p><p class="fine">来源：${esc(advice.source)} · 只提供建议，未下单、未付款、未转账。</p></section>`;
 }
 function marketResearchHTML(research){
   if(!research)return '';
@@ -1792,11 +1817,51 @@ function serverAgentHTML(result,{showReply=true}={}){
   html+='</div>';
   return html;
 }
+const assistantAnswerModes=new Map();
+function assistantAnswerMode(){
+  const key='tropos-answer-mode:'+(bankAPI.userId||state.persona);
+  if(assistantAnswerModes.has(key))return assistantAnswerModes.get(key);
+  try{return sessionStorage.getItem(key)==='model'?'model':'finance';}catch(_){return 'finance';}
+}
+function assistantResearchDepth(){
+  const key='tropos-research-depth:'+(bankAPI.userId||state.persona);
+  if(assistantAnswerModes.has(key))return assistantAnswerModes.get(key);
+  try{return sessionStorage.getItem(key)==='deep'?'deep':'fast';}catch(_){return 'fast';}
+}
+function updateAssistantAnswerMode(){
+  const mode=assistantAnswerMode();
+  document.querySelectorAll('[name="assistantAnswerMode"]').forEach(input=>{input.checked=input.value===mode;input.disabled=Boolean(state.chatBusy);});
+  const hint=$('#assistantAnswerModeHint'),source=$('#assistantMarketBar');
+  if(hint)hint.textContent=mode==='model'?'由所选模型直接回答，可使用模型自身联网能力；不调用已接入的财经来源。':'先由所选模型理解问题，查询所选财经来源，再根据数据生成回答并标注来源。';
+  if(source)source.hidden=mode==='model';
+  const depth=assistantResearchDepth(),depthControl=$('#assistantResearchDepth'),depthHint=$('#assistantResearchDepthHint');
+  if(depthControl)depthControl.hidden=mode==='model';
+  document.querySelectorAll('[name="assistantResearchDepth"]').forEach(input=>{input.checked=input.value===depth;input.disabled=Boolean(state.chatBusy);});
+  if(depthHint)depthHint.textContent=depth==='fast'?'优先核心行情、资讯和相关产品，减少可选补查，回答更精炼。':'分别研究细分方向，补查产品指标，分析更充分，等待时间可能较长。';
+}
+document.addEventListener('change',event=>{
+  if(event.target.name==='assistantResearchDepth'){
+    if(state.chatBusy||!['fast','deep'].includes(event.target.value)){updateAssistantAnswerMode();return;}
+    const key='tropos-research-depth:'+(bankAPI.userId||state.persona);
+    assistantAnswerModes.set(key,event.target.value);
+    try{sessionStorage.setItem(key,event.target.value);}catch(_){}
+    updateAssistantAnswerMode();return;
+  }
+  if(event.target.name!=='assistantAnswerMode')return;
+  if(state.chatBusy){updateAssistantAnswerMode();return;}
+  if(!['model','finance'].includes(event.target.value))return;
+  const key='tropos-answer-mode:'+(bankAPI.userId||state.persona);
+  assistantAnswerModes.set(key,event.target.value);
+  try{sessionStorage.setItem(key,event.target.value);}catch(_){}
+  updateAssistantAnswerMode();
+});
 async function serverAgentReply(text){
+  const answerMode=assistantAnswerMode();
+  const researchDepth=assistantResearchDepth();
   const sourceOwner=bankAPI.userId,sourceToken=bankAPI.token;
-  await window.TroposIntegrationsUI?.ready?.();
+  if(answerMode==='finance')await window.TroposIntegrationsUI?.ready?.();
   if(sourceOwner!==bankAPI.userId||sourceToken!==bankAPI.token)throw new Error('账户已切换，本条提问尚未发送。');
-  const result=await bankAPI.agent(text);
+  const result=await bankAPI.agent(text,{answerMode,...(answerMode==='finance'?{researchDepth}:{})});
   if(result.snapshot)applyServerSnapshot(result.snapshot);
   const html=serverAgentHTML(result);
   renderConsole();renderBills();window.TroposProfileUI.render();window.TroposPersonalUI?.render();refreshChatCards();
@@ -1808,7 +1873,7 @@ function chatRecoveryHTML(message){
 }
 async function recoverServerChat({silent=false}={}){
   if(!state.serverMode||state.chatBusy||state.operationBusy||!S().completed)return;
-  const persona=state.persona;state.chatBusy=true;$('#composer button').disabled=true;
+  const persona=state.persona;state.chatBusy=true;updateAssistantAnswerMode();$('#composer button').disabled=true;
   try{
     const result=await bankAPI.recoverConversation();
     if(persona!==state.persona)return;
@@ -1825,7 +1890,7 @@ async function recoverServerChat({silent=false}={}){
     if(bankAPI.pendingTurns?.[persona]){const el=addAgent();$('.typing',el)?.remove();$('.slot',el).innerHTML=chatRecoveryHTML('上一条消息结果尚未核对。恢复记录不代表原请求失败；请使用原凭证重试。');}
     refreshChatCards();scrollChat();
   }catch(error){if(!silent){const el=addAgent();$('.typing',el)?.remove();$('.slot',el).innerHTML=chatRecoveryHTML(error.message);}}
-  finally{state.chatBusy=false;$('#composer button').disabled=false;}
+  finally{state.chatBusy=false;updateAssistantAnswerMode();$('#composer button').disabled=false;}
 }
 async function queryChatSubscription(id){
   if(state.operationBusy||state.chatBusy)return;

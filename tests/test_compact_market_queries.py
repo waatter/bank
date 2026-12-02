@@ -28,6 +28,17 @@ class Reply:
 
 
 class CompactQueryTests(unittest.TestCase):
+    def test_information_coverage_distinguishes_not_queried_and_missing(self):
+        from backend.market_requests import information_coverage
+        entry={'normalized':{'quotes':[{'symbol':'TEST','price':100,'pe':18}],'news':[]}}
+        product={'name':'测试ETF','symbol':'FUND','fee':'','size':'','liquidity':''}
+        fast=information_coverage([entry],[product],[{'purpose':'quotes','query':'市盈率'},{'purpose':'products','query':'仅名称代码'}])
+        states={row['label']:row['status'] for row in fast}
+        self.assertEqual(states['估值 PE'],'已取得');self.assertEqual(states['产品费率'],'未查询')
+        deep=information_coverage([entry],[product],[{'purpose':'products','query':'费率、规模、收益'}])
+        states={row['label']:row['status'] for row in deep}
+        self.assertEqual(states['产品费率'],'未取得');self.assertEqual(states['规模或成交'],'未取得')
+
     def test_semiconductor_overview_retains_directions_with_short_requests_and_one_fund_search_per_market(self):
         concepts=[{'label':label,'terms':terms,'relation':'subtheme'} for label,terms in [
             ('半导体设备与材料',['半导体设备','晶圆制造设备','光刻机','半导体材料']),

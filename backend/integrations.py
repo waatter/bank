@@ -283,13 +283,17 @@ class MarketMCP:
     """A bounded Streamable HTTP client; only configured read-only tools are exposed."""
     def __init__(self, config, transport=None):
         self.config = config
-        self.transport = transport or _post
+        from .market_runtime import scoped_transport
+        self.transport = scoped_transport(transport or _post)
         self.session = None
         self.version = config.get('protocolVersion', '2025-11-25')
         self.counter = 0
+        self.request_lock=threading.Lock()
 
     def rpc(self, method, params=None, notify=False):
-        self.counter += 1
+        with self.request_lock:
+            self.counter += 1
+            request_id=self.counter
         headers = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream',
                    'MCP-Protocol-Version': self.version}
         if self.config.get('token'):
@@ -315,15 +319,15 @@ class MarketMCP:
                                'io.modelcontextprotocol/clientCapabilities': {}}
         payload['params'] = params
         if not notify:
-            payload['id'] = self.counter
+            payload['id'] = request_id
         message, session = self.transport(self.config['url'], headers, payload, payload.get('id'))
         if session:
             self.session = session
         if notify:
             return {}
-        if isinstance(message,dict) and message.get('id')==self.counter and message.get('error'):
+        if isinstance(message,dict) and message.get('id')==request_id and message.get('error'):
             check_mcp_result({'isError':True,'content':[{'type':'text','text':json.dumps(message['error'],ensure_ascii=False)}]})
-        if not isinstance(message, dict) or message.get('id') != self.counter or message.get('error') or not isinstance(message.get('result'), dict):
+        if not isinstance(message, dict) or message.get('id') != request_id or message.get('error') or not isinstance(message.get('result'), dict):
             fail('MCP 未返回有效查询结果，请核对工具配置。', 'MCP_RESPONSE_INVALID', 502)
         return message['result']
 
@@ -410,10 +414,10 @@ class TerminalMarket:
                                       question_arguments, asset_type, identities)
         from .market_evidence import normalize_market_data
         from .market_recovery import recovery_queries, has_requested_data, resolved_quote_query
-        from .market_requests import narrow_result_query
+        from .market_requests import narrow_result_query, quote_fields_complete
         wind=self.config['provider']=='wind'
         purpose=binding['_purpose']
-        clients={};results=[];outcomes=[];last_error=None;recovered=False;retrieval_scope=''
+        clients={};results=[];outcomes=[];last_error=None;recovered=False;retrieval_scope='';enriched=False
         bounded=bool(re.search(r'最多\s*\d+',query))
         call_limit=6 if bounded or wind else 12
 
@@ -477,6 +481,7 @@ class TerminalMarket:
                 route=[(n,a) for n,a in route if n in available]
             for name,arguments in route[:6]:
                 call(name,arguments)
+                if wind and purpose=='quotes' and bounded and quote_fields_complete(normalize_market_data({'results':results},query),query):break
                 if not wind and bounded and has_requested_data(normalize_market_data({'results':results},query),purpose,query):break
                 if not wind and bounded and purpose=='quotes' and resolved_quote_query(normalize_market_data({'results':results},query),query):break
             normalized=normalize_market_data({'results':results},query)
@@ -524,28 +529,52 @@ class TerminalMarket:
                 if asset=='index':
                     from .market_evidence import _field
                     rows += [{'symbol':str(_field(dict(zip(t['columns'],r)),'symbol') or '')}
-                             for t in normalized['tables'] for r in t['rows']]
-                codes=list(dict.fromkeys(p['symbol'] for p in rows if re.fullmatch(r'[A-Za-z0-9.\-]{1,32}',p.get('symbol',''))))[:8]
+                             for t in normalized['tables'] for r in t['rows']
+                             if not re.search(r'退市|已终止|已停止|delisted',str(_field(dict(zip(t['columns'],r)),'name') or ''),re.I)]
+                caps=re.findall(r'最多\s*(\d+)\s*(?:只|个)',query)
+                sample_limit=min(8,max(1,int(caps[-1]))) if caps else 8
+                codes=list(dict.fromkeys(p['symbol'] for p in rows if re.fullmatch(r'[A-Za-z0-9.\-]{1,32}',p.get('symbol',''))))[:sample_limit]
                 identified=','.join(codes)
                 # Resolve actual identities first, then ask appropriate domain
                 # services for data. Never use index/stock prices as ETF NAV.
                 extra=[]
-                if identified and asset=='fund':
-                    question={'question':identified+'：'+query}
-                    extra=[('get_fund_info',question),('get_fund_performance',question),('get_fund_holders',question)]
+                identity_only=bool(re.search(r'(?:仅|只)(?:查询|查|要|看|列出|列)?名称',query)) and not re.search(r'费率|费用|规模|净值|收益|成交|持仓|限制|溢价',query)
+                if identified and asset=='fund' and not identity_only:
+                    # Discovery words must not narrow follow-up metric tools
+                    # back to the same name/code-only response.
+                    from .market_semantics import literal_constraints
+                    period='；时间：'+'、'.join(literal_constraints(query)) if literal_constraints(query) else '；最新资料，标明实际日期'
+                    question={'question':identified+' 基金：跟踪指数、管理费率、托管费率及单位、购买限制'+period}
+                    performance={'question':identified+' 基金：最新净值与净值日期、近1月与年初至今收益、规模及成交额，保留单位'+period}
+                    holders={'question':identified+' 基金：基金规模及规模日期、份额、持有人资料'+period}
+                    extra=[('get_fund_info',question),('get_fund_performance',performance),('get_fund_holders',holders)]
                     if re.search(r'持仓|重仓|重叠|成分',query):extra.append(('get_fund_holdings',question))
                     if re.search(r'基金财务|基金财报|基金利润|基金收入',query):extra.append(('get_fund_financials',question))
                     if re.search(r'基金公司|管理公司',query):extra.append(('get_fund_company_info',question))
-                elif identified and asset=='index':
+                elif identified and asset=='index' and not (bounded and quote_fields_complete(normalized,query)):
                     extra=[('get_index_price_indicators',{'windcode':identified})]
                 elif identified and asset=='stock':
                     extra=[('get_stock_price_indicators',{'windcode':identified}),('get_stock_fundamentals',{'question':identified+'：'+query})]
-                for name,arguments in extra:
+                def supplement(item):
+                    name,arguments=item
                     # A previous broad question to the same tool does not
                     # replace an identity-specific request.
                     already=any(o.get('tool')==name and (asset!='fund' or o.get('query')==arguments.get('question',query)) for o in outcomes)
                     if not already and len(outcomes)<6:
                         call(name,arguments,None if name in {'get_fund_holdings','get_fund_company_info'} else codes,lookup=arguments.get('question',query))
+                        return True
+                    return False
+                from .market_runtime import CURRENT_MARKET_RUNTIME
+                runtime=CURRENT_MARKET_RUNTIME.get()
+                if runtime and asset=='fund' and len(extra)>1:
+                    # Identity discovery has already opened the same fund
+                    # domain. These metric reads have no data dependencies.
+                    permitted=extra[:max(0,6-len(outcomes))]
+                    if permitted:
+                        enriched=True
+                        runtime.independent([lambda item=item:supplement(item) for item in permitted])
+                else:
+                    for item in extra:enriched=supplement(item) or enriched
         except BankError:
             # Preserve independently successful modules when another module
             # refuses access or has exhausted its quota; do not keep retrying.
@@ -555,7 +584,7 @@ class TerminalMarket:
             fail('终端未返回查询结果。','TERMINAL_QUERY_FAILED',502)
         partial=[o['reason'] for o in outcomes if o['status']=='error']
         return _redact({'structuredContent':{'results':results,'notice':'；'.join(partial)},
-                        'toolOutcomes':outcomes,'specialistEnrichment':wind,
+                        'toolOutcomes':outcomes,'specialistEnrichment':enriched,
                         'recoveryAttempted':recovered,'retrievalScope':retrieval_scope},self.config.get('apiKey') or self.config.get('token',''))
 
     def tools(self):

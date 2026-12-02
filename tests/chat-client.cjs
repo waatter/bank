@@ -85,6 +85,32 @@ test('a validated account choice persists across reload for dialogue recovery', 
   assert.equal(refreshed.client.token, null);
 });
 
+test('answer mode and research depth are snapshotted per request and survive retry after reload', async t => {
+  const h = harness(t);
+  await h.client.select('A');
+  h.queue(new Error('connection lost after sending'));
+  await assert.rejects(h.client.agent('中美半导体行情', {answerMode:'finance',researchDepth:'fast'}));
+  const original = h.posts()[0].body;
+  assert.equal(original.answerMode, 'finance');
+  assert.equal(original.researchDepth, 'fast');
+  assert.equal(h.persisted().pendingTurns.A.researchDepth, 'fast');
+  const refreshed = harness(t, h.saved);
+  await refreshed.client.select('A');
+  refreshed.queue(response(turnResult('A')));
+  await refreshed.client.agent('中美半导体行情', {answerMode:'model',researchDepth:'deep'});
+  assert.deepEqual(refreshed.posts()[0].body, original);
+  refreshed.queue(response(turnResult('A',2)));
+  await refreshed.client.agent('接着分析', {answerMode:'finance'});
+  assert.equal(refreshed.posts()[1].body.answerMode, 'finance');
+});
+
+test('unsupported answer mode is rejected before transport', async t => {
+  const h = harness(t);
+  await h.client.select('A');
+  await assert.rejects(h.client.agent('你好', {answerMode:'other'}), /回答方式无效/);
+  assert.equal(h.posts().length, 0);
+});
+
 test('agent generates a request key, persists it before POST and continues exact conversation ID/version', async t => {
   const h = harness(t);
   await h.client.select('A');

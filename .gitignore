@@ -11,6 +11,10 @@ __pycache__/
 *.sqlite*
 .DS_Store
 dist/
+/downloads/
+/outputs/
+/.verify-write/
+/.test-model-*.log
 
 # Local packaging, videos and TeX build intermediates
 /bank/

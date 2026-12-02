@@ -24,6 +24,17 @@ def minor(value):
 
 
 class ConversationApiTests(unittest.TestCase):
+    def test_agent_accepts_answer_mode_and_rejects_unknown_mode(self):
+        result = self.ok('POST', '/api/agent', {
+            'message': '你好', 'requestKey': 'api-model-mode', 'answerMode': 'model'})
+        self.assertEqual(result['answerMode'], 'model')
+        self.error(400, 'INVALID_ANSWER_MODE', 'POST', '/api/agent', {
+            'message': '你好', 'requestKey': 'api-invalid-mode', 'answerMode': 'unknown'})
+        result=self.ok('POST','/api/agent',{'message':'你好','requestKey':'api-fast-mode','answerMode':'model','researchDepth':'fast'})
+        self.assertEqual(result['answerMode'],'model')
+        self.error(400,'INVALID_RESEARCH_DEPTH','POST','/api/agent',{
+            'message':'你好','requestKey':'api-invalid-depth','researchDepth':'other'})
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

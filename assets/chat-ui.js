@@ -233,3 +233,91 @@
   }
   window.TroposChatUI = {init, renderResult, renderSubscriptionProposal, renderSubscriptionReceipt};
 })();
+
+/* Change only the chat layout; keep messages, drafts and requests in place. */
+(function(){
+  'use strict';
+  if(typeof document==='undefined'||!document.getElementById)return;
+  const panel=document.getElementById('assistantChatWindow');
+  const workspace=document.getElementById('assistantWorkspace');
+  const log=document.getElementById('chatLog');
+  const settings=document.getElementById('chatWindowSettings');
+  const expand=document.getElementById('chatWindowExpand');
+  const reset=document.getElementById('chatWindowReset');
+  const handle=document.getElementById('chatWindowResize');
+  if(!panel||!workspace||!log||!settings||!expand||!reset||!handle)return;
+  const key='tropos-chat-window-size';
+  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+  let saved={};
+  try{saved=JSON.parse(sessionStorage.getItem(key)||'{}')||{};}catch(_){}
+  let height=Number.isFinite(saved.height)?clamp(saved.height,500,2400):900;
+  let width=Number.isFinite(saved.width)?clamp(saved.width,40,80):56;
+  let wide=false,beforeWide=null,drag=null;
+  function persist(){if(!wide)try{sessionStorage.setItem(key,JSON.stringify({height,width}));}catch(_){}}
+  function minHeight(){
+    let fixed=2;
+    for(const child of panel.children){
+      if(child===log||child.hidden)continue;
+      const style=getComputedStyle(child);
+      fixed+=child.getBoundingClientRect().height+(parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0);
+    }
+    return Math.max(500,Math.ceil(fixed+180));
+  }
+  function size(nextHeight=height,nextWidth=width){
+    const wasBottom=log.scrollHeight-log.clientHeight-log.scrollTop<32;
+    const minimum=minHeight(),available=workspace.getBoundingClientRect().width;
+    const maximumWidth=available>0?clamp((available-334)/available*100,40,80):80;
+    height=clamp(nextHeight,minimum,Math.max(2400,minimum));
+    width=clamp(nextWidth,40,window.innerWidth>1100?maximumWidth:80);
+    panel.style.setProperty('--chat-min-height',minimum+'px');
+    panel.style.setProperty('--chat-height',height+'px');
+    workspace.style.setProperty('--chat-width',width+'%');
+    handle.setAttribute('title','拖动或用方向键调整；高度 '+Math.round(height)+' 像素，宽度 '+Math.round(width)+'%');
+    if(wasBottom)log.scrollTop=log.scrollHeight;
+  }
+  function setWide(next){
+    if(next===wide)return;
+    const scroll=log.scrollTop;
+    if(next){beforeWide={height,width,open:settings.open};settings.open=false;}
+    wide=next;workspace.classList.toggle('chat-window-wide',wide);
+    expand.textContent=wide?'还原窗口':'放大阅读';
+    expand.setAttribute('aria-expanded',String(wide));
+    if(wide)size(Math.max(760,window.innerHeight-130),width);
+    else{settings.open=beforeWide.open;size(beforeWide.height,beforeWide.width);persist();}
+    log.scrollTop=scroll;
+    panel.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  expand.addEventListener('click',()=>setWide(!wide));
+  reset.addEventListener('click',()=>{if(wide)setWide(false);settings.open=true;size(900,56);persist();});
+  settings.addEventListener('toggle',()=>{size();persist();});
+  handle.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;
+    event.preventDefault();
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,height:panel.getBoundingClientRect().height,
+      width:panel.getBoundingClientRect().width,available:workspace.getBoundingClientRect().width};
+    handle.setPointerCapture(event.pointerId);panel.classList.add('chat-window-resizing');
+  });
+  handle.addEventListener('pointermove',event=>{
+    if(!drag||drag.id!==event.pointerId)return;
+    const percent=!wide&&window.innerWidth>1100&&drag.available>0?(drag.width+event.clientX-drag.x)/drag.available*100:width;
+    size(drag.height+event.clientY-drag.y,percent);
+  });
+  function finish(event){
+    if(!drag||drag.id!==event.pointerId)return;
+    drag=null;panel.classList.remove('chat-window-resizing');
+    if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId);
+    persist();
+  }
+  handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);
+  handle.addEventListener('lostpointercapture',event=>{if(drag&&drag.id===event.pointerId){drag=null;panel.classList.remove('chat-window-resizing');persist();}});
+  handle.addEventListener('keydown',event=>{
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();
+    size(height+(event.key==='ArrowDown'?40:event.key==='ArrowUp'?-40:0),width+(event.key==='ArrowRight'?2:event.key==='ArrowLeft'?-2:0));persist();
+  });
+  handle.addEventListener('click',event=>{if(event.detail===0){size(height+80,width);persist();}});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&wide){setWide(false);expand.focus();}});
+  window.addEventListener('resize',()=>size());
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>size()).observe(settings);
+  size();
+})();

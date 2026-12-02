@@ -46,6 +46,15 @@ test('model failure notice stays visible above factual report',()=>{
   const data=research('## 结论\n实际数据。[R1]');data.report.synthesis='facts';data.synthesisNotice='本次模型解读未完成，已保留真实数据。';
   const html=renderer().render(data);assert.match(html,/数据与基础分析/);assert.match(html,/本次模型解读未完成/);
 });
+
+test('coverage disclosure distinguishes missing and unrequested fields and escapes labels',()=>{
+  const data=research('事实。[R1]');data.coverageSummary=[{label:'估值 PE',status:'已取得',detail:'2/3 个样本'},
+    {label:'产品费率',status:'未查询',detail:'快速档未安排专项查询'},
+    {label:'<script>bad()</script>',status:'未取得',detail:'待补齐'}];
+  const html=renderer().render(data);
+  assert.match(html,/本轮信息覆盖/);assert.match(html,/产品费率/);assert.match(html,/未查询/);
+  assert.match(html,/&lt;script&gt;/);assert.ok(!html.includes('<script>'));
+});
 test('both assistants load and use the same report renderer',()=>{
   const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'demo.html'),'utf8');
   assert.ok(html.indexOf('assets/market-report-ui.js')<html.indexOf('assets/demo.js'));

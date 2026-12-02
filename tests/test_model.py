@@ -53,7 +53,9 @@ class MockProvider(BaseHTTPRequestHandler):
                                "body": json.loads(self.rfile.read(int(self.headers["Content-Length"])))}
         type(self).requests.append(type(self).captured)
         scripted = type(self).scripted.pop(0) if type(self).scripted else None
-        if scripted is not None:
+        if scripted is not None and "payload" in scripted:
+            raw = json.dumps(scripted["payload"], ensure_ascii=False).encode()
+        elif scripted is not None:
             content = scripted.get("response", "")
             content = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
             raw = json.dumps({"choices": [{"finish_reason": scripted.get("finish_reason", "stop"),
@@ -728,6 +730,112 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(service.snapshot(uid)["user"]["revision"], before["user"]["revision"])
             self.assertEqual(service.snapshot(uid)["profileUpdates"], before["profileUpdates"])
 
+
+    def test_search_accepts_optional_summary_and_multiline_snippet(self):
+        payload = {"results": [{"title": "上海餐厅参考", "url": "https://example.com/shanghai",
+                                "snippet": "餐厅信息\n营业时间待核实", "summary": None}]}
+        with patch.object(MockProvider, "search_response", payload):
+            result = self.planner._research_deepseek(["上海 生日 餐厅"])
+        self.assertEqual(len(result["results"]), 1)
+        self.assertIn("营业时间", result["results"][0]["snippet"])
+        self.assertEqual(result["results"][0]["summary"], "")
+
+    def test_search_distinguishes_rejected_sources_from_upstream_empty_results(self):
+        with patch.object(MockProvider, "search_response", {"results": [{"title": "bad", "url": "javascript:alert(1)"}]}):
+            with self.assertRaisesRegex(ModelFailure, "search_results_unusable"):
+                self.planner._research_deepseek(["上海餐厅"])
+        with patch.object(MockProvider, "search_response", {"results": []}):
+            with self.assertRaisesRegex(ModelFailure, "search_empty"):
+                self.planner._research_deepseek(["上海餐厅"])
+
+    def test_birthday_search_does_not_force_shopping_keywords(self):
+        queries = IntentPlanner._product_search_queries("下个月生日，打算在上海吃顿饭然后逛一逛")
+        self.assertIn("上海", queries[0])
+        self.assertNotIn("选购推荐", queries[0])
+
+    def test_fast_market_answer_does_not_add_a_second_model_rewrite(self):
+        for depth,expected_calls in (('fast',1),('deep',2)):
+            evidence={'researchDepth':depth,'evidence':'已取得的行业资料','report':{'sources':[{'id':'R1'}]}}
+            with patch.object(self.planner,'_conversation_answer',return_value={'reply':'没有引用的草稿','usage':{}}) as answer:
+                result=self.planner.answer_market('行业行情如何',[],evidence)
+            self.assertEqual(answer.call_count,expected_calls)
+            self.assertEqual(result['modelSynthesis']['status'],'failed')
+            self.assertNotIn('reply',result)
+
+    def test_market_answer_distinguishes_unrequested_products_from_failed_lookup(self):
+        evidence={'productRequested':False,'productQueryCount':0,'evidence':'行业新闻示例'}
+        with patch.object(self.planner,'_conversation_answer',return_value={'reply':'## 行业分析\n只分析已取得的行业资料。','usage':{}}) as answer:
+            self.planner.answer_market('行业发展如何',[],evidence)
+        context=answer.call_args.args[2]
+        self.assertFalse(context['marketEvidence']['productRequested'])
+        self.assertEqual(context['marketEvidence']['productQueryCount'],0)
+        self.assertIn('不写“未返回产品”',context['instructions'])
+        self.assertIn('不得展示productRequested',context['instructions'])
+
+    def test_direct_conversation_uses_native_tools_and_recent_history(self):
+        MockProvider.response = '## 补充分析\n半导体是相关产业链之一。'
+        history = [{'role': 'user', 'content': '分析中美科技产业'},
+                   {'role': 'assistant', 'content': '我们可以从硬件和软件两方面分析。'}]
+        with patch.object(IntentPlanner, 'deepseek_native_web_supported', new_callable=PropertyMock, return_value=True):
+            result = self.planner.answer_conversation('具体说说半导体', history, use_native_web=True)
+        self.assertEqual(result['reply'], MockProvider.response)
+        request = MockProvider.requests[-1]['body']
+        self.assertEqual(request['messages'][1:3], history)
+        self.assertEqual(request['tools'], [{'type': 'deepseek_web_search'}, {'type': 'deepseek_read_url'}])
+        self.assertIn('webResearch', result)
+
+    def test_native_deepseek_preserves_complete_prose_and_only_read_only_tools(self):
+        reply = "## 先给结论\n可以安排晚餐与散步。\n\n## 备选方案\n- 雨天选择室内展览。"
+        MockProvider.response = reply
+        with patch.object(IntentPlanner, "deepseek_native_web_supported", new_callable=PropertyMock, return_value=True):
+            result = self.planner._native_deepseek_web_answer("上海生日安排")
+        self.assertEqual(result["reply"], reply)
+        request = MockProvider.requests[-1]["body"]
+        self.assertEqual(request["tools"], [{"type": "deepseek_web_search"}, {"type": "deepseek_read_url"}])
+        self.assertNotIn("response_format", request)
+        self.assertEqual(request["thinking"], {"type": "disabled"})
+        self.assertEqual(result["research"]["status"], "unavailable")
+        self.assertIn("没有返回", result["research"]["message"])
+
+    def test_native_deepseek_sources_and_unicode_citations_are_preserved(self):
+        reply = "上海餐厅建议。\n\n## 安排\n先核对营业时间。"
+        payload = {"choices": [{"finish_reason": "stop", "message": {"content": reply,
+            "annotations": [{"type": "url_citation", "url_citation": {
+                "url": "https://example.com/restaurant", "title": "餐厅", "end_index": 7}}],
+            "server_tool_calls": [{"reasoning_content": "PRIVATE_REASONING", "calls": [
+                {"type": "deepseek_web_search", "status": "completed", "sources": [{
+                    "url": "https://example.com/restaurant", "title": "餐厅", "snippet": "营业参考"},
+                    {"url": "javascript:bad()", "title": "bad"}]},
+                {"type": "deepseek_read_url", "status": "completed", "signature": "PRIVATE_SIGNATURE",
+                 "page": {"url": "https://example.com/restaurant", "title": "餐厅"}}]}]}}]}
+        MockProvider.scripted = [{"payload": payload}]
+        with patch.object(IntentPlanner, "deepseek_native_web_supported", new_callable=PropertyMock, return_value=True):
+            result = self.planner._native_deepseek_web_answer("上海餐厅")
+        self.assertIn("[R1]", result["reply"])
+        self.assertEqual(len(result["research"]["results"]), 1)
+        public = json.dumps(result)
+        self.assertNotIn("PRIVATE_REASONING", public)
+        self.assertNotIn("PRIVATE_SIGNATURE", public)
+        self.assertNotIn("javascript", public)
+
+    def test_native_deepseek_advice_is_one_request_with_budget_reference(self):
+        MockProvider.response = "## 生日安排\n先吃晚餐，再散步，预算不超过600元。"
+        context = {"request_kind": "life_event", "account_revision": 3, "safe_discretionary_cap": 600.0,
+                   "balance": 5000.0, "cash_reserve": 2000.0, "cash_path": {"gap": 0},
+                   "visible_spending": {"categories": []}}
+        with patch.object(IntentPlanner, "deepseek_native_web_supported", new_callable=PropertyMock, return_value=True):
+            result = self.planner.advise("上海生日安排", context)
+        self.assertEqual(len(MockProvider.requests), 1)
+        self.assertTrue(result["financialAdvice"]["nativeModelAnswer"])
+        self.assertIn("## 生日安排", result["financialAdvice"]["modelNarrative"])
+        self.assertEqual(result["financialAdvice"]["safeCap"], 600)
+
+    def test_native_auth_error_does_not_start_more_requests(self):
+        MockProvider.status_code = 401
+        with patch.object(IntentPlanner, "deepseek_native_web_supported", new_callable=PropertyMock, return_value=True):
+            result = self.planner.answer_with_web("联网查询上海餐厅")
+        self.assertEqual(result["mode"], "rules_fallback")
+        self.assertEqual(len(MockProvider.requests), 1)
 
 if __name__ == "__main__":
     unittest.main()

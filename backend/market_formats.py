@@ -7,6 +7,10 @@ def header_parts(label):
     date=re.search(r'[-－](\d{4}[.\-/]\d{2}[.\-/]\d{2})$',label)
     dated=date.group(1).replace('.','-').replace('/','-') if date else ''
     base=label[:date.start()] if date else label
+    prefix=re.match(r'^(\d{4})年(\d{1,2})月(\d{1,2})[日号]\s*',base)
+    if prefix:
+        dated=f'{int(prefix[1]):04d}-{int(prefix[2]):02d}-{int(prefix[3]):02d}'
+        base=base[prefix.end():]
     unit=re.search(r'[（(](?:单位[：:]\s*)?(%|％|元|份|美元|人民币|亿元|万元|点|倍|USD|CNY|HKD)[）)]$',base,re.I)
     return (base[:unit.start()] if unit else base), (unit.group(1) if unit else ''), dated
 
@@ -55,8 +59,9 @@ def unrelated_membership(row,query):
 
 
 def market_of(symbol,name='',market=''):
+    market=str(market).casefold()
     label=str(symbol)+' '+str(name)+' '+str(market)
-    if re.search(r'\.T\b|东京证券交易所|日本市场|Tokyo',label,re.I):return 'jp'
+    if re.search(r'\.T\b|东京证券交易所|日本市场|Tokyo',label,re.I) or market=='jp':return 'jp'
     if re.search(r'\.(?:L|LN|DE|PA|AS|AX|TO)\b|伦敦证券交易所|London Stock',label,re.I):return 'other'
     if re.search(r'\.HK\b|港股|香港',label,re.I):return 'hk'
     if re.search(r'\.(?:O|OQ|N|NQ|P|US|UW|UN)\b|\[US\]|美国|美股|纳斯达克交易所|纽约证券交易所|NASDAQ|NYSE',label,re.I) or market=='us':return 'us'

@@ -25,6 +25,69 @@ def minor(value):
 
 
 class ConversationTests(unittest.TestCase):
+    def test_fast_depth_is_forwarded_and_bound_to_retry_key(self):
+        answer={'mode':'rules_market','intent':{'action':'answer'},'reply':'查询结果','trace':[]}
+        with patch.object(self.chat,'market_for_user',return_value=answer) as market:
+            self.chat.turn(self.c,'中美半导体行情',request_key='fast-research',answer_mode='finance',research_depth='fast')
+        self.assertEqual(market.call_args.kwargs,{'research_depth':'fast'})
+        with self.assertRaises(BankError) as caught:
+            self.chat.turn(self.c,'中美半导体行情',request_key='fast-research',answer_mode='finance',research_depth='deep')
+        self.assertEqual(caught.exception.code,'TURN_KEY_REUSED')
+        for invalid in ('other',None,[]):
+            with self.assertRaises(BankError) as caught:
+                self.chat.turn(self.c,'你好',research_depth=invalid)
+            self.assertEqual(caught.exception.code,'INVALID_RESEARCH_DEPTH')
+
+    def test_model_mode_skips_financial_source_and_preserves_full_answer(self):
+        answer = {'mode': 'llm_chat', 'intent': {'action': 'answer', 'reply': '## 行业观察\n这是模型直接回答。'},
+                  'reply': '## 行业观察\n这是模型直接回答。', 'trace': []}
+        with patch.object(self.chat, 'market_for_user', side_effect=AssertionError('financial provider called')), \
+                patch.object(self.planner, 'answer_conversation', return_value=answer) as model:
+            result = self.chat.turn(self.c, '中美半导体行业有哪些发展方向？', request_key='direct-mode', answer_mode='model')
+        model.assert_called_once_with('中美半导体行业有哪些发展方向？', [], use_native_web=True)
+        self.assertEqual(result['answerMode'], 'model')
+        self.assertEqual(result['reply'], answer['reply'])
+        restored = self.chat.get(self.c, result['conversation']['id'])
+        self.assertEqual(restored['messages'][-1]['content'], answer['reply'])
+
+    def test_finance_mode_calls_selected_financial_route(self):
+        answer = {'mode': 'rules_market', 'intent': {'action': 'answer'}, 'reply': '财经来源结果', 'trace': []}
+        with patch.object(self.chat, 'market_for_user', return_value=answer) as market:
+            result = self.chat.turn(self.c, '中美半导体行情如何？', request_key='finance-mode', answer_mode='finance')
+        market.assert_called_once()
+        self.assertEqual(result['answerMode'], 'finance')
+        self.assertEqual(result['reply'], '财经来源结果')
+
+    def test_answer_mode_validation_and_retry_cannot_change_route(self):
+        for mode in ('other', None, []):
+            with self.assertRaises(BankError) as caught:
+                self.chat.turn(self.c, '你好', request_key='invalid-mode', answer_mode=mode)
+            self.assertEqual(caught.exception.code, 'INVALID_ANSWER_MODE')
+        self.chat.turn(self.c, '你好', request_key='fixed-mode', answer_mode='model')
+        with self.assertRaises(BankError) as caught:
+            self.chat.turn(self.c, '你好', request_key='fixed-mode', answer_mode='finance')
+        self.assertEqual(caught.exception.code, 'TURN_KEY_REUSED')
+
+    def test_model_mode_transfer_still_only_creates_confirmation_draft(self):
+        before = self.finances()
+        with patch.object(self.chat, 'market_for_user', side_effect=AssertionError('financial provider called')):
+            result = self.chat.turn(self.c, '给妈妈转账100元', request_key='model-transfer', answer_mode='model')
+        self.assertEqual(result['proposal']['status'], 'pending_confirmation')
+        self.assertEqual(self.finances(), before)
+
+    def test_complete_model_advice_is_kept_in_persisted_dialogue(self):
+        original = self.planner.advise
+        narrative = '## 生日安排\n第一种方案是晚餐，第二种方案是展览和散步。'
+        def advise(message, context):
+            result = original(message, context)
+            result['financialAdvice']['modelNarrative'] = narrative
+            result['financialAdvice']['nativeModelAnswer'] = True
+            return result
+        with patch.object(self.planner, 'advise', side_effect=advise):
+            result = self.turn('下个月是我的生日，请推荐一个安排')
+        history = self.chat.get(self.c, result['conversation']['id'])
+        self.assertEqual(history['messages'][-1]['content'], narrative)
+
     def test_denial_and_reported_subscription_commands_never_create_drafts(self):
         before = self.finances()
         for text in ('我只是查云存储 2T的费用，不是取消s1续费，别帮我取消。',

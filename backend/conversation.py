@@ -114,7 +114,11 @@ class ConversationService:
                 'messages': content['messages'],
                 'currentResult': self._refresh(user_id, content.get('result', self._response('请继续说明想办理的事项。')))}
 
-    def turn(self, user_id, message, conversation_id=None, request_key=None, version=None, market_only=False, source_ids=None):
+    def turn(self, user_id, message, conversation_id=None, request_key=None, version=None, market_only=False, source_ids=None, answer_mode='auto', research_depth='deep'):
+        if not isinstance(answer_mode, str) or answer_mode not in {'auto', 'model', 'finance'}:
+            raise BankError(400, 'INVALID_ANSWER_MODE', '请选择模型直接回答或结合财经来源。')
+        if not isinstance(research_depth,str) or research_depth not in {'fast','deep'}:
+            raise BankError(400,'INVALID_RESEARCH_DEPTH','请选择快速分析或深度研究。')
         if not isinstance(message, str) or not 1 <= len(message.strip()) <= 2000:
             raise BankError(400, 'INVALID_MESSAGE', '请输入 1 至 2000 字的请求。')
         if conversation_id is not None:
@@ -125,6 +129,10 @@ class ConversationService:
         fingerprint_data = [conversation_id, message]
         if market_only:
             fingerprint_data += ['market', source_ids]
+        if answer_mode != 'auto':
+            fingerprint_data += ['answerMode', answer_mode]
+        if research_depth != 'deep':
+            fingerprint_data += ['researchDepth',research_depth]
         fingerprint = hashlib.sha256(json.dumps(fingerprint_data, ensure_ascii=False).encode()).hexdigest()
         with self._lock(user_id, conversation_id or request_key):
             with self.bank._db() as db:
@@ -155,13 +163,16 @@ class ConversationService:
                           or (context.get('topic') == 'transfer' and not _TRANSFER_LANGUAGE.search(message)))
             advice_snapshot = self.bank.snapshot(user_id)
             consent = advice_snapshot['profile'].get('readConsent')
-            if market_only and consent and UNSAFE.search(message):
+            research_options={'research_depth':research_depth} if research_depth!='deep' else {}
+            if answer_mode == 'model':
+                market = None
+            elif market_only and consent and UNSAFE.search(message):
                 market = self._response('这里提供财经只读查询与解读，请说明想了解的市场或标的。')
             elif market_only and self.market_for_user and consent:
                 market = self.market_for_user(user_id, message, content['messages'], planner, context.get('marketQuery'),
-                                              source_ids=source_ids, force=True)
+                                              source_ids=source_ids, force=True, **research_options)
             else:
-                market = (self.market_for_user(user_id, message, content['messages'], planner, context.get('marketQuery'))
+                market = (self.market_for_user(user_id, message, content['messages'], planner, context.get('marketQuery'), **research_options)
                           if self.market_for_user and consent and not UNSAFE.search(message) else None)
             if market is not None:
                 planned = {'mode': 'market', 'response': market}
@@ -177,14 +188,15 @@ class ConversationService:
                 if web_search_requested(message):
                     planned = planner.answer_with_web(message)
                 elif local["action"] == "clarify":
-                    planned = planner.answer_conversation(message, content["messages"])
+                    planned = planner.answer_conversation(message, content["messages"], use_native_web=True) if answer_mode == 'model' else planner.answer_conversation(message, content["messages"])
                 else:
                     planned = planner.understand(message)
             else:
                 planned = {'mode': 'rules', 'intent': rule_intent(message), 'trace': [
                     {'engine': 'METIS', 'detail': '由当前消息与明确的服务端办理对象进行规则处理。'}]}
             context['_turnGuard'] = {'id': conversation_id, 'version': current_version,
-                                     'fingerprint': fingerprint, 'messages': content['messages'], 'rawMessage': message}
+                                     'fingerprint': fingerprint, 'messages': content['messages'], 'rawMessage': message,
+                                     'answerMode': answer_mode}
             context['_planned'] = planned
             return self._route(user_id, message.strip(), context, request_key)
 
@@ -369,9 +381,15 @@ class ConversationService:
                 result['errorCode'] = error.code
             db.execute('RELEASE conversation_action')
             result.setdefault('snapshot', self.bank.snapshot(user_id))
+            result['answerMode'] = guard.get('answerMode', 'auto')
+            if result['answerMode'] != 'auto':
+                detail = ('本轮选择模型直接回答，未调用已接入的财经来源。' if result['answerMode'] == 'model' else
+                          '本轮选择结合财经来源；财经问题按已选来源检索，办理操作仍按原确认流程处理。')
+                result.setdefault('trace', []).insert(0, {'engine': 'METIS', 'detail': detail})
             stored = self._stored(result)
+            assistant_text = (result.get('financialAdvice') or {}).get('modelNarrative') or result['reply']
             messages = guard['messages'] + [{'role': 'user', 'content': guard['rawMessage'], 'at': now()},
-                                            {'role': 'assistant', 'content': result['reply'], 'at': now()}]
+                                            {'role': 'assistant', 'content': assistant_text, 'at': now()}]
             content = {'context': context, 'messages': messages[-80:], 'result': stored}
             conversation_id = guard['id'] or uid('conversation')
             version = guard['version'] + 1
