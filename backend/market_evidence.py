@@ -16,6 +16,7 @@ FIELDS = {
     'name': ['name','security_name','security_name_abbr','stock_name','fund_name','证券简称','证券名称','股票名称','基金简称','基金简称(官方)','基金名称','基金全称','产品名称','名称','中文简称'],
     'price': ['price','latest','close','close_price','latest_price','最新价格','最新价','现价','最新成交价','最新交易日收盘价','最新点位','收盘价','收盘价格','收盘点位','指数点位','收盘指数','点位','05. price'],
     'changePercent': ['percent','changePercent','change_rate','pct_chg','涨跌幅','最新涨跌幅','日涨跌幅','10. change percent'],
+    'pe':['pe','pe_ttm','PETTM','PE(TTM)','市盈率','市盈率TTM','市盈率PE_TTM','最新交易日市盈率'],
     'asOf': ['asOf','date','trade_date','交易时间','报价时间','行情时间','交易日期','最新交易日','报价日期','日期','hqDate','07. latest trading day'],
     'currency': ['currency','交易币种','币种','货币','交易货币','计价币种','结算币种'],
     'title': ['title','标题','新闻标题'], 'content': ['content','summary','description','正文','摘要'],
@@ -23,10 +24,11 @@ FIELDS = {
     'publishedAt': ['publishedAt','cTime','ctime','create_time','发布时间','发布日期','时间'],
     'tracking':['tracking','benchmark','underlying','跟踪对象','跟踪指数','跟踪指数名称','业绩比较基准','业绩比较标准','跟踪标的','投资方向','主题'],
     'fee':['expenseRatio','fee','TER','总费率','综合费率','管理费率','管理费','费率','费用率'],
+    'custodyFee':['custodyFee','托管费率','托管费'],
     'liquidity':['liquidity','成交额','成交量','日均成交额','日均成交量','资产规模','基金规模','规模'],
     'restrictions':['restrictions','购买限制','交易限制','申购限制','购买条件'],
     'kind':['kind','type','产品类型','基金类型','基金投资类型','运作方式','证券类型'],
-    'market':['market','交易市场','上市市场','市场','上市地点','基金上市地点','上市交易所','交易所'],
+    'market':['market','交易市场','上市市场','市场','上市地点','基金上市地点','上市交易所','交易所','上市地所属国家或地区代码'],
     'nav':['nav','单位净值','基金净值','最新净值'],
     'navDate':['navDate','净值日期','净值公布日期'],
     'premium':['premium','溢价率','折溢价率','折价率'],
@@ -41,7 +43,7 @@ def _field(row, name):
     for alias in FIELDS[name]:
         value = values.get(_key(alias))
         if isinstance(value,str):value=value.strip()
-        if value is not None and value != '' and value != 'INVALID':
+        if value is not None and value != '' and (not isinstance(value,str) or value.casefold() not in {'invalid','--','—','n/a','null','none'}):
             return value.split('|',1)[0].strip() if isinstance(value,str) and re.search(r'\|\d{4}-\d{2}-\d{2}$',value) else value
     return None
 
@@ -50,6 +52,8 @@ def _date(value):
     if value is None:
         return ''
     text = str(value).strip()
+    if text.casefold() in {'invalid','--','—','n/a','null','none'}:return ''
+    if re.fullmatch(r'0+(?:[ T]0{2}:0{2}:0{2})?',text):return ''
     if re.fullmatch(r'\d{8}(?:\s+.*)?',text):
         return text[:4]+'-'+text[4:6]+'-'+text[6:8]+text[8:]
     if re.fullmatch(r'\d{10}|\d{13}',text):
@@ -271,6 +275,12 @@ def normalize_market_data(data, query=''):
             try:
                 if isinstance(price,bool) or not math.isfinite(float(str(price).replace(',',''))):price=None
             except (TypeError,ValueError):price=None
+        # Invalid vendor snapshots must remain in the original tables, not
+        # become a current quote with zero prices or a delisted identity.
+        quote_name=str(_field(row,'name') or '')
+        inactive=bool(re.search(r'退市|已终止|已停止|delisted',quote_name,re.I))
+        invalid_zero=price is not None and str(price) in {'0','0.0'} and _field(row,'asOf') is not None and not _date(_field(row,'asOf'))
+        if inactive or invalid_zero:price=None
         if str(symbol) in {'0','1','200'} and price is None and _field(row,'name') is None:
             continue  # API status codes are not securities.
         if price is not None:
@@ -280,7 +290,10 @@ def normalize_market_data(data, query=''):
                            'price':price,'changePercent':_field(row,'changePercent'),'asOf':date,
                            'currency':currency,'market':str(_field(row,'market') or row.get('hqMarket','')),
                            'kind':str(_field(row,'kind') or ('基金／ETF' if re.search(r'ETF|基金|fund',str(_field(row,'name') or ''),re.I) else '指数' if re.search(r'指数|index|\.(?:GI|TI|WI|CSI|CNI)$',str(_field(row,'name') or '')+' '+str(symbol),re.I) else '标的')),
-                           'priceUnit':price_unit})
+                           'priceUnit':price_unit,'pe':_field(row,'pe'),
+                           'peDate':_date(row.get('市盈率PE_TTM时间')) or _field_date(row,'pe'),
+                           'peBasis':next((header_parts(k)[0] for k in row if _key(k) in {_key(x) for x in FIELDS['pe']}),''),
+                           'return1m':_measured(row,'return1m',tables),'ytd':_measured(row,'ytd',tables)})
         title,content=_field(row,'title'),_field(row,'content')
         if title is not None or content is not None:
             news.append({'title':str(title or content)[:300],'summary':str(content or '')[:600],
@@ -296,6 +309,7 @@ def normalize_market_data(data, query=''):
             products.append({'name':name,'symbol':str(symbol),'market':str(_field(row,'market') or ''),
                              'kind':str(_field(row,'kind') or ('基金／ETF' if is_fund else '标的（类型待核实）')),
                              'tracking':str(_field(row,'tracking') or ''),'fee':_measured(row,'fee',tables),
+                             'custodyFee':_measured(row,'custodyFee',tables),
                              'liquidity':_measured(row,'liquidity',tables),'currency':currency,
                              'restrictions':str(_field(row,'restrictions') or ''),'asOf':_date(_field(row,'asOf')) or _field_date(row,'price'),
                              'price':price,'nav':_field(row,'nav'),'navDate':_date(_field(row,'navDate')) or _field_date(row,'nav'),'premium':_measured(row,'premium',tables),
@@ -331,6 +345,9 @@ def evidence_summary(normalized,max_chars=12000):
     for quote in normalized['quotes'][:12]:
         fields=[quote['name']+'（'+quote['symbol']+'）', '价格：'+str(quote['price'])+' '+(quote['currency'] or '币种未提供')+('/'+quote['unit'] if quote.get('unit') else '')]
         if quote['changePercent'] is not None: fields.append('涨跌幅(%)：'+str(quote['changePercent']).rstrip('%'))
+        if quote.get('pe') is not None:fields.append((quote.get('peBasis') or '市盈率')+'：'+str(quote['pe'])+'；估值日期：'+(quote.get('peDate') or '未提供'))
+        if quote.get('return1m'):fields.append('近1月收益：'+quote['return1m'])
+        if quote.get('ytd'):fields.append('年初至今收益：'+quote['ytd'])
         fields.append('报价时间：'+(quote['asOf'] or '未提供'))
         if quote.get('basis'):fields.append('口径：'+quote['basis'])
         lines.append('；'.join(fields))
@@ -354,7 +371,8 @@ def evidence_summary(normalized,max_chars=12000):
         indices=sorted(range(len(headers)),key=lambda i:priority(table['columns'][i]))[:20]
         block=[]
         for row in table['rows'][:4]:
-            block.append('数据字段：'+'；'.join(headers[i]+'='+str(row[i])[:120] for i in indices if row[i] is not None))
+            inactive=any(re.search(r'退市|已终止|已停止|delisted',str(v),re.I) for v in row)
+            block.append(('历史或退市资料，不作当前行情：' if inactive else '数据字段：')+'；'.join(headers[i]+'='+str(row[i])[:120] for i in indices if row[i] is not None))
         lines.append('\n'.join(block))
     if lines:sections.append(lines)
     lines=[]
@@ -370,6 +388,7 @@ def evidence_summary(normalized,max_chars=12000):
     for item in normalized['products'][:10]:
         lines.append('产品候选：'+item['name']+'；代码：'+item['symbol']+'；类型：'+item.get('kind','')+'；市场：'+item['market']+
                      '；跟踪方向：'+(item.get('tracking') or '未提供')+'；费率：'+(item.get('fee') or '未提供')+
+                     '；托管费率：'+(item.get('custodyFee') or '未提供')+
                      '；币种：'+(item.get('currency') or '未提供')+'；流动性：'+(item.get('liquidity') or '未提供')+
                      '；购买限制：'+(item.get('restrictions') or '待核实')+'；资料日期：'+(item.get('asOf') or '未提供')+
                      '；价格：'+str(item.get('price') if item.get('price') is not None else '未提供')+

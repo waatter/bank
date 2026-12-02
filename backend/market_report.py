@@ -3,15 +3,22 @@ import re
 from urllib.parse import urlsplit
 
 
+def excludes_products(message):
+    return bool(re.search(r'不要.{0,4}(产品|推荐)|不(?:用|需要).{0,4}(产品|推荐)|只看新闻|仅新闻|只看行情|仅行情',message))
+
+
 def wants_products(message):
-    if re.search(r'不要.{0,4}(产品|推荐)|不(?:用|需要).{0,4}(产品|推荐)|只看新闻|仅新闻|只看行情|仅行情',message):
+    if excludes_products(message):
         return False
-    return bool(re.search(r'产品|推荐|ETF|QDII|基金|配置|投资工具|投资建议|投资参考|怎么投资|如何投资|如何参与|怎么参与|买什么',message,re.I))
+    return bool(re.search(r'产品|推荐|ETF|QDII|基金|配置|投资工具|投资建议|投资参考|投资机会|投资方向|投资选择|值得投资|怎么投资|如何投资|如何参与|怎么参与|买什么|投什么',message,re.I))
 
 
-def product_request(message,previous=None):
+def product_request(message,previous=None,interpretation=None):
+    if excludes_products(message):return False
     if wants_products(message):return True
-    if re.search(r'不要.{0,4}(产品|推荐)|不(?:用|需要).{0,4}(产品|推荐)|只看新闻|仅新闻|只看行情|仅行情',message):return False
+    # The selected model's validated meaning can express an implicit product
+    # comparison; a second keyword gate must not discard that interpretation.
+    if isinstance(interpretation,dict) and 'products' in interpretation.get('requestedData',[]):return True
     return bool((previous or {}).get('productRequested') and re.search(r'中国|国内|美国|这些|这个|继续|对比|比较|那|还有|财务情况|投资',message))
 
 

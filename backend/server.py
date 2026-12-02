@@ -560,7 +560,7 @@ class TroposHandler(BaseHTTPRequestHandler):
         if method == "PUT" and path == "/api/profile":
             return self._json(200, service.save_profile(uid, body))
         if method == "POST" and path == "/api/agent":
-            body = _object(body, {"message", "conversationId", "requestKey", "conversationVersion"}, {"message"})
+            body = _object(body, {"message", "conversationId", "requestKey", "conversationVersion", "answerMode", "researchDepth"}, {"message"})
             if not isinstance(body["message"], str) or not 1 <= len(body["message"].strip()) <= 2000:
                 raise HttpError(400, "INVALID_MESSAGE", "请输入 1 至 2000 字的请求。")
             if set(body) - {"message"}:
@@ -568,7 +568,7 @@ class TroposHandler(BaseHTTPRequestHandler):
                     raise HttpError(400, "TURN_KEY_REQUIRED", "请保留本条消息凭证后再继续办理。")
                 result = self.server.conversations.turn(uid, body["message"],
                             conversation_id=body.get("conversationId"), request_key=body["requestKey"],
-                            version=body.get("conversationVersion"))
+                            version=body.get("conversationVersion"), answer_mode=body.get("answerMode", "auto"), research_depth=body.get("researchDepth","deep"))
                 return self._json(200, self.server.model_center.decorate(uid, result))
             planner = self.server.model_center.planner_for(uid)
             result = (answer_market(self.server.integrations, uid, body['message'], [], planner)

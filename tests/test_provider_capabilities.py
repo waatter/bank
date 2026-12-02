@@ -58,6 +58,51 @@ class ProviderTransport:
 
 
 class ProviderCapabilityTests(unittest.TestCase):
+    def test_fast_name_only_fund_discovery_does_not_run_three_metric_modules(self):
+        result=self.query('products','中国芯片ETF 仅查询名称、代码、跟踪对象；最多3只。')
+        self.assertEqual([c['name'] for c in self.calls()],['search_funds'])
+        self.assertFalse(result['data']['specialistEnrichment'])
+
+    def test_fund_enrichment_asks_actual_metrics_instead_of_repeating_name_query(self):
+        self.query('products','中国芯片ETF候选的名称和代码；最多3只。')
+        calls={c['name']:c['arguments'] for c in self.calls()}
+        self.assertIn('管理费率',calls['get_fund_info']['question'])
+        self.assertIn('净值日期',calls['get_fund_performance']['question'])
+        self.assertIn('年初至今收益',calls['get_fund_performance']['question'])
+        self.assertTrue(all(len(c['question'])<=200 for c in calls.values() if 'question' in c))
+
+    def test_complete_index_core_fields_stop_duplicate_module_reads(self):
+        original=self.transport.__call__
+        def transport(url,headers,payload,expected):
+            if payload['method']=='tools/call' and payload['params']['name']=='get_index_basicinfo':
+                self.transport.calls.append((url,headers,payload))
+                return {'id':expected,'result':{'structuredContent':{'columns':['Wind代码','证券简称','2026年12月1日收盘价','2026年12月1日涨跌幅','2026年12月1日市盈率','日期','交易币种'],
+                    'rows':[['TEST.GI','测试芯片指数',100,2,18,'20261201','CNY']]}}},None
+            return original(url,headers,payload,expected)
+        self.integrations.transport=transport
+        result=self.query('quotes','中国芯片行业指数 收盘价、涨跌幅、市盈率；最多3个，附日期币种。')
+        self.assertEqual([c['name'] for c in self.calls()],['get_index_basicinfo'])
+        quote=normalize_market_data(result['data'])['quotes'][0]
+        self.assertEqual((quote['price'],quote['pe']),(100,18))
+
+    def test_prefixed_dates_keep_pe_and_reject_invalid_current_snapshots(self):
+        table={'columns':['Wind代码','证券简称','2026年12月1日收盘价','2026年12月1日涨跌幅','2026年12月1日市盈率','市盈率PE_TTM时间','交易时间'],
+               'rows':[['ACTIVE.GI','测试指数',100,2,18,'2026-11-30','20261130 16:00:00'],
+                       ['OLD.GI','测试退市指数',100,1,20,'2024-11-22','20241122 16:00:00'],
+                       ['ZERO.GI','无效零值指数',0,0,0,'0','0 00:00:00']]}
+        n=normalize_market_data(table)
+        self.assertEqual([q['symbol'] for q in n['quotes']],['ACTIVE.GI'])
+        self.assertEqual(n['quotes'][0]['pe'],18)
+        self.assertEqual(n['quotes'][0]['peDate'],'2026-11-30')
+        self.assertIn('市盈率：18',evidence_summary(n,800))
+        self.assertEqual(len(n['tables'][0]['rows']),3)
+
+    def test_vendor_country_codes_filter_the_requested_market(self):
+        table={'columns':['Wind代码','证券简称','上市地所属国家或地区代码','2026年12月1日收盘价','2026年12月1日市盈率','日期'],
+               'rows':[['USINDEX.WI','测试芯片指数','US',100,18,'20261201'],['CNINDEX.WI','测试芯片指数','CN',200,25,'20261201']]}
+        n=normalize_market_data(table,'美国芯片行业指数')
+        self.assertEqual([q['symbol'] for q in n['quotes']],['USINDEX.WI'])
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.transport=ProviderTransport()
         self.integrations=Integrations(self.temp.name,self.transport)

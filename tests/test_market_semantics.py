@@ -55,6 +55,73 @@ class SemanticPlanner:
 
 
 class MarketSemanticsTests(unittest.TestCase):
+    def test_fast_research_reduces_reads_and_keeps_both_markets_and_products(self):
+        text='中美人工智能行业发展如何，有哪些投资机会？'
+        results={};sources={}
+        for depth in ('fast','deep'):
+            events=[];sources[depth]=ResearchSources(events)
+            results[depth]=answer_market(sources[depth],'u',text,[],SemanticPlanner(meaning(),events),research_depth=depth)
+            self.assertEqual(events[0],'understand');self.assertEqual(events[-1],'answer')
+        self.assertLess(len(sources['fast'].queries),len(sources['deep'].queries))
+        for region in ('美国','中国A股'):
+            for purpose in ('quotes','products','news'):
+                self.assertTrue(any(p==purpose and region in q for p,q in sources['fast'].queries))
+        research=results['fast']['marketResearch']
+        self.assertEqual(research['researchDepth'],'fast')
+        self.assertTrue(research['productCandidates'])
+        self.assertEqual(len(research['interpretation']['concepts']),3)
+        self.assertTrue(all(len(q)<=200 for _,q in sources['fast'].queries))
+        self.assertTrue(all(v>=0 for v in research['timings'].values()))
+
+    def test_fast_exact_queries_keep_requested_entities_dates_and_metrics(self):
+        text='比较英伟达和AMD在2024-01-01至2024-03-01的收盘价和市盈率'
+        raw=meaning(precision='exact',entities=['英伟达','AMD'],regions=['us'],metrics=['收盘价','市盈率'])
+        intent=validate_understanding(raw,text)
+        fast=compile_understanding(intent,text,research_depth='fast')
+        deep=compile_understanding(intent,text,research_depth='deep')
+        self.assertEqual(fast['tasks'],deep['tasks'])
+        for term in ('英伟达','AMD','2024-01-01','2024-03-01','收盘价','市盈率'):
+            self.assertIn(term,str(fast['tasks']))
+
+    def test_fast_products_still_enrich_explicitly_requested_fees(self):
+        events=[];sources=ResearchSources(events)
+        answer_market(sources,'u','中美人工智能有什么投资机会？比较ETF费率和规模。',[],SemanticPlanner(meaning(),events),research_depth='fast')
+        self.assertTrue(any(p=='products' and '基金：' in q and '费率' in q for p,q in sources.queries))
+
+    def test_investment_opportunities_request_products_in_both_markets(self):
+        events=[];sources=ResearchSources(events);planner=SemanticPlanner(meaning(),events)
+        result=answer_market(sources,'u','目前中美人工智能行业发展的如何？有哪些投资机会？',[],planner)
+        research=result['marketResearch']
+        self.assertTrue(research['productRequested'])
+        self.assertEqual(research['productQueryCount'],2)
+        self.assertTrue(research['productCandidates'])
+        for region in ('美国','中国A股'):
+            self.assertTrue(any(p=='products' and region in q for p,q in sources.queries))
+        self.assertEqual(events[0],'understand');self.assertEqual(events[-1],'answer')
+
+    def test_semantic_product_intent_is_not_overridden_by_keyword_gate(self):
+        events=[];sources=ResearchSources(events)
+        planner=SemanticPlanner(meaning(requestedData=['quotes','news','products']),events)
+        result=answer_market(sources,'u','这些赛道可以怎样布局？',[],planner)
+        self.assertTrue(result['marketResearch']['productRequested'])
+        self.assertEqual(result['marketResearch']['productQueryCount'],2)
+        self.assertTrue(planner.evidence['productCandidates'])
+
+    def test_plain_industry_overview_is_not_reported_as_failed_product_lookup(self):
+        events=[];sources=ResearchSources(events);planner=SemanticPlanner(meaning(),events)
+        result=answer_market(sources,'u','你觉得中美人工智能行业目前发展如何？',[],planner)
+        self.assertFalse(result['marketResearch']['productRequested'])
+        self.assertEqual(result['marketResearch']['productQueryCount'],0)
+        self.assertFalse(any(p=='products' for p,_ in sources.queries))
+
+    def test_explicit_product_exclusion_overrides_model_and_previous_intent(self):
+        events=[];sources=ResearchSources(events)
+        planner=SemanticPlanner(meaning(requestedData=['quotes','news','products']),events)
+        result=answer_market(sources,'u','中美人工智能有哪些投资机会？不需要推荐产品。',[],planner,{'productRequested':True})
+        self.assertFalse(result['marketResearch']['productRequested'])
+        self.assertEqual(result['marketResearch']['productQueryCount'],0)
+        self.assertFalse(any(p=='products' for p,_ in sources.queries))
+
     def test_selected_model_understands_first_then_both_markets_collect_every_ai_direction(self):
         events=[];sources=ResearchSources(events);planner=SemanticPlanner(meaning(),events)
         result=answer_market(sources,'u','中美人工智能板块行情怎么样，有什么投资建议？',[],planner)

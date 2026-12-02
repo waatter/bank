@@ -91,9 +91,9 @@ def literal_constraints(message):
     return list(dict.fromkeys(re.findall(pattern,message,re.I)))[:12]
 
 
-def compile_understanding(intent,message,previous=None):
+def compile_understanding(intent,message,previous=None,*,research_depth='deep'):
     if intent.get('clarification'):return None
-    from .market_report import product_request
+    from .market_report import product_request, excludes_products
     regions=intent['regions'] or ['']
     context_only=bool(previous and re.search(r'它|这些|这个|上述|继续|之前|刚才|那|再',message))
     original=(previous or {}).get('originalQuestion','') if context_only else ''
@@ -104,14 +104,14 @@ def compile_understanding(intent,message,previous=None):
     if timing in {'近期','当前','目前','最新','最近'}:timing='最近交易日'
     explicit=list(dict.fromkeys(re.findall(r'收盘价|股价|涨跌幅|净利润|营业收入|营收|毛利率|资本开支|库存周转|市盈率|市净率|市销率|成交额|成交量|净值|费率|(?<![A-Za-z])(?:ROE|ROIC|PE|PB|PS)(?![A-Za-z])',message,re.I)))
     explicit+= [m for m in intent['metrics'] if m in message and m not in explicit]
-    fields=(intent['metrics'] if intent['precision']=='exact' else explicit) or ['收盘价','涨跌幅','市盈率']
+    fields=(intent['metrics'] if intent['precision']=='exact' else explicit) or (['收盘价','涨跌幅','市盈率'] if research_depth=='fast' else ['收盘价','涨跌幅','市盈率','近1月收益率','年初至今收益率'])
     metrics='、'.join(fields)
-    products=product_request(message,previous)
+    products=product_request(message,previous,intent)
     purposes=intent['requestedData'] or (['quotes','news'] if intent['precision']!='exact' else ['quotes'])
     if products and 'products' not in purposes:purposes=purposes+['products']
     if re.search(r'只看新闻|仅新闻',message):purposes=['news']
     if re.search(r'只看行情|仅行情',message):purposes=['quotes']
-    if re.search(r'不要.{0,4}(推荐|产品)|不需要.{0,4}(推荐|产品)',message):purposes=[p for p in purposes if p!='products']
+    if excludes_products(message):purposes=[p for p in purposes if p!='products']
     tasks=[];coverage=[]
     def add(purpose,question,label,region,concept):
         if len(question)>200:
@@ -133,6 +133,10 @@ def compile_understanding(intent,message,previous=None):
     exact_literal=(intent['precision']=='exact' and len(message)<=160 and len(regions)<=1
                    and not (context_only and re.search(r'它|这些|这个|那只|这只|上述',message)))
     if exact_literal:targets=[{'label':'、'.join(intent['entities']) or intent['subject'],'terms':[],'relation':'original'}]
+    # Fast overviews ask each market for its main directions in one read.
+    # Keep the full concept graph for synthesis and all explicit exact reads.
+    grouped=research_depth=='fast' and intent['precision']=='exploratory' and len(targets)>1 and len('、'.join(t['label'] for t in targets))<=65
+    if grouped:targets=[{'label':'、'.join(t['label'] for t in targets),'terms':[],'relation':'original'}]
     product_subject=re.sub(r'中美|美国|中国A股|中国|香港|日本|行情|市场|行业|投资机会|投资建议|研究|比较|分析','',intent['subject']).strip(' 、与及')
     product_subject=product_subject or '、'.join(t['label'] for t in targets[:2])
     for region in regions:
@@ -152,15 +156,19 @@ def compile_understanding(intent,message,previous=None):
                     query=(market+' '+message) if exact_literal else f'{subject}；时间：{timing}；查询{metrics}，按来源实际口径返回。'
                 elif purpose=='quotes':
                     if 'news' in purposes and len(targets)>1 and re.search(r'政策|监管|出口管制|产业周期|库存周期|技术趋势',target['label']) and not re.search(r'股票|公司|ETF|基金|板块',target['label']):continue
-                    for start in range(0,len(fields),4):
-                        requested='、'.join(fields[start:start+4])
-                        add(purpose,f'{subject} 行业指数或主题板块 {requested}；{timing}；最多3个，附名称代码日期币种。',label,region,target['label'])
+                    batch=4 if explicit else 6
+                    for start in range(0,len(fields),batch):
+                        requested='、'.join(fields[start:start+batch])
+                        scope=' 各方向分别查询相关指数或板块，任一相关即可；' if grouped else ' 行业指数或主题板块 '
+                        add(purpose,f'{subject}{scope}{requested}；{timing}；最多3个，附名称代码日期币种。',label,region,target['label'])
                     continue
                 else:
                     query=f'{subject}；时间：{timing}；筛选相关基金或ETF，返回真实名称、代码、跟踪方向及可得费用和行情资料。线索任一相关即可，不作为同时满足的筛选条件。'
                 add(purpose,query,label,region,target['label'])
         if 'products' in purposes and intent['precision']!='exact':
-            add('products',f'{market} {product_subject}主题ETF 名称、代码、跟踪对象；最多3只。',market+product_subject+'相关ETF',region,'funds')
+            requested_product_fields='仅查询名称、代码、跟踪对象' if research_depth=='fast' else '名称、代码、跟踪对象、管理与托管费率、规模、成交额、最新净值及日期、近1月和年初至今收益、购买限制'
+            if research_depth=='fast' and re.search(r'费率|费用|规模|成交|流动性|净值|收益|溢价|折价|价格|币种',message):requested_product_fields='名称、代码、跟踪对象及用户指定指标：'+ '、'.join(explicit or fields)
+            add('products',f'{market} {product_subject}主题ETF {requested_product_fields}；最多3只。',market+product_subject+'相关ETF',region,'funds')
         if 'news' in purposes:
             news_subject='、'.join(intent['entities']) if intent['precision']=='exact' and intent['entities'] else product_subject
             add('news',f'{market} {news_subject} 产业及政策新闻；{timing}；最多5条摘要、日期和原文链接。',market+intent['subject']+'资讯',region,'news')

@@ -134,12 +134,14 @@
     profile(profile){return this.request('/api/profile',{method:'PUT',body:profile})}
     proposals(){return this.request('/api/proposals')}
     saveConversations(){try{sessionStorage.setItem('tropos-api-conversations',JSON.stringify({conversations:this.conversations,pendingTurns:this.pendingTurns}))}catch(_){}}
-    async agent(message){
+    async agent(message,{answerMode,researchDepth}={}){
+      if(answerMode!==undefined&&!['model','finance'].includes(answerMode))throw new Error('回答方式无效。');
+      if(researchDepth!==undefined&&!['fast','deep'].includes(researchDepth))throw new Error('研究深度无效。');
       const persona=this.persona,userId=this.userId,key=this.scopeKey(),token=this.token,existing=this.pendingTurns[key];
       const selection=this.selectionSequence,epoch=this.conversationEpochs[key]||0;
       if(existing&&existing.message!==message){const error=new Error('上一条消息结果尚未核对，请先重试原消息或恢复办理记录。');error.code='TURN_UNRESOLVED';throw error;}
       const current=this.conversations[key];
-      const body=existing||{message,requestKey:crypto.randomUUID(),...(current?{conversationId:current.id,conversationVersion:current.version}:{})};
+      const body=existing||{message,requestKey:crypto.randomUUID(),...(answerMode?{answerMode}:{}),...(researchDepth?{researchDepth}:{}),...(current?{conversationId:current.id,conversationVersion:current.version}:{})};
       this.pendingTurns[key]=body;this.saveConversations();
       let result;
       try{result=await this.request('/api/agent',{method:'POST',body,token});}

@@ -368,8 +368,12 @@ def _observation(entries):
     return f'本次取回的 {len(changes)} 个可比较标的中，{up} 个上涨、{down} 个下跌、{len(changes)-up-down} 个持平。{breadth}{comparison}这里只比较来源给出的涨跌幅，不据单次报价推断长期趋势或涨跌原因。'
 
 
-def answer_market(integrations, user_id, message, history, planner, previous=None, source_ids=None, force=False):
+def answer_market(integrations, user_id, message, history, planner, previous=None, source_ids=None, force=False, research_depth='deep'):
     from .service import BankError
+    started=time.perf_counter()
+    if not isinstance(research_depth,str) or research_depth not in {'fast','deep'}:
+        fail('请选择快速分析或深度研究。','INVALID_RESEARCH_DEPTH',400)
+    fast=research_depth=='fast'
     if not isinstance(message,str) or not 1<=len(message.strip())<=2000:
         fail('请输入 1 至 2000 字的请求。','INVALID_MESSAGE',400)
     if capability_question(message,previous):
@@ -392,7 +396,7 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
                     if hasattr(planner,'understand_market') and context['dataInput']=='natural_language':
                         from .market_semantics import validate_understanding
                         presemantic=True
-                        prior=(previous or {}).get('semanticIntent',previous or {})
+                        prior={**(previous or {}).get('semanticIntent',previous or {}),'researchDepth':research_depth}
                         preunderstanding=validate_understanding(planner.understand_market(message,prior),message,prior)
                         if preunderstanding:query={'purpose':next(iter(preunderstanding['requestedData']),'news'),'subject':preunderstanding['subject']}
                     elif hasattr(planner,'route_market'):candidate=planner.route_market(message,context)
@@ -433,7 +437,7 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
     if natural and getattr(getattr(planner,'config',None),'api_key',None) and hasattr(planner,'understand_market'):
         from .market_semantics import validate_understanding, compile_understanding
         semantic_attempted=True
-        prior=(previous or {}).get('semanticIntent',previous or {})
+        prior={**(previous or {}).get('semanticIntent',previous or {}),'researchDepth':research_depth}
         understanding=preunderstanding if presemantic else validate_understanding(planner.understand_market(message,prior),message,prior)
         if understanding and understanding.get('clarification'):
             result['mode']='llm_market_clarification'
@@ -443,17 +447,20 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
                                   'purpose':next(iter(understanding['requestedData']),'products'),'semanticIntent':understanding}
             return result
         if understanding:
-            try:plan=compile_understanding(understanding,message,{**(previous or {}),**prior})
+            try:plan=compile_understanding(understanding,message,{**(previous or {}),**prior},research_depth=research_depth)
             except ValueError:plan=None
         if plan:
             understanding['originalQuestion']=message
             query.update(subject=plan['subject'],regions=understanding['regions'],semanticIntent=understanding,
-                         productRequested=product_request(message,previous))
+                         productRequested=product_request(message,previous,understanding))
             result['trace'][0]['detail']='已理解研究对象、市场、时间与指标，按相关方向收集财经资料，再依据来源回答。'
     if semantic_attempted and not plan:
         result['trace'].append({'engine':'METIS','detail':'本次语义计划未通过校验或未完成，已保留原问题进行基础查询。'})
     plan = plan or routed_plan or research_plan(message, query, previous, planner,natural=natural,allow_model=not semantic_attempted)
     tasks = list({(t['purpose'], t['query']): t for t in plan['tasks']}.values())
+    query['productRequested']=product_request(message,previous,understanding) or any(t['purpose']=='products' for t in tasks)
+    result['trace'].append({'engine':'METIS','detail':('快速分析：优先各市场核心数据，合并概览查询，减少可选补查；重要缺项会保留说明。' if fast else '深度研究：分别检索细分方向，补充产品指标并保留检索核对。')})
+    retrieval_started=time.perf_counter()
     prior_id = (previous or {}).get('sourceId')
     if prior_id in configs:
         configs = {prior_id: configs[prior_id], **configs}
@@ -472,7 +479,8 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
         for ident, config in eligible[:4]:
             lookup=task['query']
             source_attempts=0
-            while source_attempts<(2 if plan.get('interpretation') else 3):
+            attempt_limit=1 if fast and task['purpose']!='products' and plan.get('interpretation',{}).get('precision')!='exact' else (2 if plan.get('interpretation') else 3)
+            while source_attempts<attempt_limit:
                 source_attempts+=1
                 try:
                     fetched=request_market(ident,task['purpose'],lookup)
@@ -515,7 +523,8 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
                             candidates=selected_candidates(normalized['products'],task['query'],limit=sample_limit)
                             codes=sorted({p['symbol'] for p in candidates if re.fullmatch(r'[A-Za-z0-9.\-]{1,32}',p['symbol'])})[:sample_limit]
                             missing=missing_product_fields(candidates,message)
-                            if codes and missing:
+                            explicit_product_metrics=bool(re.search(r'费率|费用|规模|成交|流动性|净值|收益|溢价|折价|价格|币种',message))
+                            if codes and missing and (not fast or explicit_product_metrics):
                                 from .market_semantics import literal_constraints
                                 historical=literal_constraints(message) if plan.get('interpretation',{}).get('precision')=='exact' else []
                                 period='；时间：'+'、'.join(historical) if historical else '；仅最新记录'
@@ -588,6 +597,7 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         outcomes = list(pool.map(fetch, tasks))
+    retrieval_finished=time.perf_counter()
     entries = [entry for entry, _ in outcomes if entry]
     errors = list(dict.fromkeys(error for _, messages in outcomes for error in messages))
     query['sourceId'] = entries[0]['sourceId'] if entries else next(iter(configs))
@@ -595,15 +605,20 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
     status = 'ok' if entries and not errors else 'partial' if entries else 'unavailable'
     # Fair shares keep the final AI/news/product source in the model context.
     headers=[f"[R{i}] {e['provider']} · {e['purpose']} · {e['query']}\n{e.get('notice','')[:180]}\n" for i,e in enumerate(entries,1)]
-    per_entry=max(200,(23000-sum(len(h)+len(e['fetchedAt'])+8 for h,e in zip(headers,entries)))//max(1,len(entries)))
-    evidence = '\n\n'.join(h+evidence_summary(e['normalized'],per_entry)+f"\n获取于 {e['fetchedAt']}" for h,e in zip(headers,entries))[:24000]
+    evidence_limit=12000 if fast and plan.get('interpretation',{}).get('precision')!='exact' else 24000
+    per_entry=max(200,(evidence_limit-1000-sum(len(h)+len(e['fetchedAt'])+8 for h,e in zip(headers,entries)))//max(1,len(entries)))
+    evidence = '\n\n'.join(h+evidence_summary(e['normalized'],per_entry)+f"\n获取于 {e['fetchedAt']}" for h,e in zip(headers,entries))[:evidence_limit]
     research = {'status':status, 'provider':'、'.join(dict.fromkeys(e['provider'] for e in entries)) or '已配置数据源',
                 'fetchedAt':max((e['fetchedAt'] for e in entries), default=''), 'query':plan['subject'],
                 'purpose':query['purpose'], 'evidence':evidence, 'notice':notice, 'entries':entries,
                 'message':'本次未取得可用数据，具体原因见查询记录。' if not entries else ''}
     research['searchAttempts']=[a for task in tasks for a in attempts_by_task.get((task['purpose'],task['query']),[])]
     if plan.get('interpretation'):research['interpretation']=plan['interpretation']
-    research['productRequested']=product_request(message,previous)
+    research['productRequested']=query['productRequested']
+    research['transportStats']=request_market.runtime.stats()
+    research['productQueryCount']=sum(t['purpose']=='products' for t in tasks)
+    research['researchDepth']=research_depth
+    research['timings']={'preparationSeconds':round(retrieval_started-started,3),'retrievalSeconds':round(retrieval_finished-retrieval_started,3),'synthesisSeconds':0}
     research['coverage']=[]
     topics=[t for t in query.get('sectors',[]) if t in SECTORS]
     for requested,(entry,messages) in zip(plan.get('coverageTasks',[]),outcomes):
@@ -632,14 +647,21 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
                        for candidate in selected_candidates(entry['normalized'].get('products',[]),entry['requestedQuery'])]
                       for i,entry in enumerate(entries,1) if entry['purpose']=='products']
     research['productCandidates']=[group[n] for n in range(4) for group in candidate_groups if n<len(group)][:16]
+    quote_groups=[[{**row,'reference':f'R{i}'} for row in entry.get('normalized',{}).get('quotes',[])[:3]]
+                  for i,entry in enumerate(entries,1) if entry['purpose']=='quotes']
+    research['quoteMetrics']=[group[n] for n in range(3) for group in quote_groups if n<len(group)][:24]
+    from .market_requests import information_coverage
+    research['coverageSummary']=information_coverage(entries,research['productCandidates'],tasks)
     result['marketResearch'] = research
     query['lastStatus']=status
     if not entries:
+        research['timings']['totalSeconds']=round(time.perf_counter()-started,3)
         result['reply'] = research['message']
         return result
     report=build_report(research,_observation(entries),message+(' 产品比较' if research['productRequested'] else ''))
     research['report']=report
     result['reply']=report['markdown']
+    synthesis_started=time.perf_counter()
     if getattr(getattr(planner,'config',None),'api_key',None):
         advised=planner.answer_market(message,history,research)
         if advised and isinstance(advised.get('reply'),str):
@@ -653,4 +675,9 @@ def answer_market(integrations, user_id, message, history, planner, previous=Non
             research['synthesisNotice']='模型解读未完成：'+reason+' 已保留本轮数据与基础分析。'
     else:
         research['synthesisNotice']='当前未选择语言模型，以下为基于实际数据的基础分析；深度解读可在模型中心配置。'
+    research['timings'].update(synthesisSeconds=round(time.perf_counter()-synthesis_started,3),totalSeconds=round(time.perf_counter()-started,3))
+    timing=research['timings']
+    result.setdefault('trace',[]).append({'engine':'METIS','detail':f"本轮耗时：准备与理解 {timing['preparationSeconds']:.1f} 秒，财经查询 {timing['retrievalSeconds']:.1f} 秒，整理回答 {timing['synthesisSeconds']:.1f} 秒。"})
+    if research['transportStats']['discoveryReuses']:
+        result['trace'].append({'engine':'METIS','detail':f"本轮复用 {research['transportStats']['discoveryReuses']} 次接口初始化或工具目录；行情和产品数据仍向所选来源查询，未复用上一轮报价。"})
     return result

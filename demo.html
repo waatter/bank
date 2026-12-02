@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TROPOS 3.2.10 · 会解释的 AI 财务体检</title>
+  <title>TROPOS 3.2.11 · 会解释的 AI 财务体检</title>
   <link rel="icon" href="assets/tropos-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/demo.css">
   <link rel="stylesheet" href="assets/profile-ui.css">
@@ -47,7 +47,7 @@
 </svg>
 
 <header class="top">
-  <a class="brand" href="index.html" title="回到项目介绍"><img class="brand-mark" src="assets/tropos-mark.svg" alt=""><span class="brand-name">TROPOS<small class="version-mark">3.2.10</small></span></a>
+  <a class="brand" href="index.html" title="回到项目介绍"><img class="brand-mark" src="assets/tropos-mark.svg" alt=""><span class="brand-name">TROPOS<small class="version-mark">3.2.11</small></span></a>
   <span class="pill" id="runtimeStatus">演示沙箱 · 合成数据</span>
   <button type="button" class="btn sm dr-open" data-dr="open">3 分钟演示</button>
   <button type="button" class="btn sm simple-mode-toggle" id="simpleModeToggle" aria-pressed="false">长辈友好</button>
@@ -146,18 +146,23 @@
     <article class="panel life-entry mission-entry" id="missionEntry"></article>
     <article class="panel life-entry"><div><span class="pill">生活与现金</span><h2>计划可以改变，现金安排也应随之调整。</h2><p>把工作、家庭、搬家或购物计划放进同一张现金日历，比较收入变化时各方案的影响。</p></div><button class="btn solid" data-act="go" data-view="life">规划一项生活计划</button></article>
 
-    <div class="desk">
-      <article class="panel chat">
-        <div class="block-head"><div><h2>说说你想安排的事</h2><p id="chatHint"></p></div><button class="btn sm" data-act="recoverChat">恢复办理记录</button></div>
+    <div class="desk" id="assistantWorkspace">
+      <article class="panel chat" id="assistantChatWindow">
+        <div class="block-head"><div><h2>说说你想安排的事</h2><p id="chatHint"></p></div><div class="chat-window-actions"><button class="btn sm" id="chatWindowExpand" type="button" aria-expanded="false" aria-controls="assistantChatWindow">放大阅读</button><button class="btn sm quiet" id="chatWindowReset" type="button">重置大小</button><button class="btn sm" data-act="recoverChat">恢复办理记录</button></div></div>
+        <details class="chat-window-settings" id="chatWindowSettings" open><summary>模型与财经设置 <small>可收起，留出更多阅读空间</small></summary>
         <div class="chat-model-bar"><span id="assistantModelStatus">当前理解服务：正在读取…</span><button class="btn sm quiet" data-act="go" data-view="models">模型中心</button></div>
-        <div class="chat-model-bar"><span id="assistantMarketSource">财经查询来源：正在读取…</span><button class="btn sm quiet" data-act="go" data-view="wallet">切换数据源</button></div>
-        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+          <fieldset class="chat-answer-mode"><legend>回答方式</legend><div><label><input type="radio" name="assistantAnswerMode" value="model"><span>模型直接回答</span></label><label><input type="radio" name="assistantAnswerMode" value="finance" checked><span>结合财经来源</span></label></div><p id="assistantAnswerModeHint">先由所选模型理解问题，查询所选财经来源，再根据数据生成回答并标注来源。</p></fieldset>
+          <fieldset class="chat-answer-mode" id="assistantResearchDepth"><legend>研究深度</legend><div><label><input type="radio" name="assistantResearchDepth" value="fast" checked><span>快速分析</span></label><label><input type="radio" name="assistantResearchDepth" value="deep"><span>深度研究</span></label></div><p id="assistantResearchDepthHint">优先核心行情、资讯和相关产品，减少可选补查，回答更精炼。</p></fieldset>
+        <div class="chat-model-bar" id="assistantMarketBar"><span id="assistantMarketSource">财经查询来源：正在读取…</span><button class="btn sm quiet" data-act="go" data-view="wallet">切换数据源</button></div>
+        </details>
+        <div class="chat-log" id="chatLog" aria-live="polite" aria-label="银行助手对话记录，可上下滚动" tabindex="0"></div>
         <div class="suggest" id="suggest"></div>
         <form class="composer" id="composer">
           <input id="chatInput" autocomplete="off" aria-label="描述你想安排的事">
           <button type="submit" aria-label="发送"><svg class="ic"><use href="#i-arrow-up"/></svg></button>
         </form>
         <label class="checkbox chat-timeout"><input type="checkbox" id="chatTimeout">演示取消结果超时，并用原凭证查询回执</label>
+        <div class="chat-window-footer"><small>拖动右下角调节大小，或点“放大阅读”</small><button id="chatWindowResize" type="button" aria-label="调整对话窗口大小，上下方向键调节高度，左右方向键调节宽度" title="拖动调节大小；也可用方向键调整">↘</button></div>
       </article>
       <div class="desk-side">
         <article class="panel">
